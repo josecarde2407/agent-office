@@ -29,3 +29,6 @@ npm run dev
 
 ## Limitaciones
 No hay eliminación definitiva, permisos ejecutables, almacenamiento de secretos, orquestación de agentes nuevos ni backend. Las rutas son predefinidas sin colisiones físicas. La cámara se reinicia cuando cambia la composición activa. No se han ejecutado build ni navegador desde ChatGPT; no fusionar hasta aceptación local.
+
+## Aceptación funcional
+El usuario confirmó 14/14 pruebas aprobadas sin observaciones: agentes iniciales, alta de sexto y séptimo, expansión, edición y color, configuración IA, validación de campos, cancelación, persistencia, desactivación, reactivación, estados manuales, simulación anterior, oficina vacía y fluidez. No se dispone todavía de salida explícita de build ni de CI. Pendiente cierre técnico.
