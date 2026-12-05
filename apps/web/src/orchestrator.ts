@@ -35,10 +35,16 @@ export function planError(plan:Plan,data:Workspace,agents:Agent[]):string{
  if(!project||project.objective!==plan.objective||project.scope!==plan.scope)return 'El proyecto cambió. Genera otro plan.';
  if(!plan.tasks.length||plan.tasks.length>MAX_TASKS)return 'El plan debe contener entre 1 y '+MAX_TASKS+' tareas.';
  if(!agents.some(a=>a.id===plan.reviewerId&&a.active))return 'Se requiere un agente QA activo.';
- if(plan.tasks.some(t=>!agents.some(a=>a.id===t.agentId&&a.active)))return 'Todas las tareas requieren responsable activo.';
+ const unassigned=plan.tasks.find(t=>!agents.some(a=>a.id===t.agentId&&a.active));
+ if(unassigned)return 'Asigna un agente activo a la tarea: '+unassigned.title+'.';
  const outstanding=data.tasks.filter(t=>t.projectId===plan.projectId&&t.status!=='done');
  if((outstanding.length||plan.tasks.some(t=>data.tasks.some(x=>x.id===t.id)))&& (outstanding.length!==plan.tasks.length||outstanding.some(t=>!plan.tasks.some(p=>p.id===t.id&&p.title===t.title&&p.description===t.description&&p.priority===t.priority&&p.status===t.status&&p.result===t.result))))return 'Las tareas cambiaron. Genera otro plan.';
- if(data.tasks.some(t=>t.status==='working'||t.status==='review'))return 'Finaliza o devuelve a pendiente las tareas activas antes de iniciar.';
+ const active=data.tasks.filter(t=>t.status==='working'||t.status==='review');
+ const own=active.find(t=>t.projectId===plan.projectId);
+ if(own)return 'El proyecto tiene una tarea activa: '+own.title+'. Finalízala o devuélvela a Pendiente en el Kanban y genera otro plan.';
+ const reserved=new Set([plan.reviewerId,...plan.tasks.map(t=>t.agentId)]);
+ const conflict=active.find(t=>reserved.has(t.agentId));
+ if(conflict){const agent=agents.find(a=>a.id===conflict.agentId);const other=data.projects.find(p=>p.id===conflict.projectId);return (agent?.name??conflict.agentId)+' está ocupado en '+(other?.name??'otro proyecto')+' con la tarea '+conflict.title+'. Libera al agente o cambia el responsable del plan.';}
  return '';
 }
 export function acceptPlan(plan:Plan,data:Workspace):Workspace{
