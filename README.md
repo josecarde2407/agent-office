@@ -36,3 +36,7 @@ Crear y editar proyectos y tareas, asignar agentes activos, prioridades, Kanban 
 ## AO-007 — Orquestador simulado
 
 Generar plan de un proyecto, revisar responsables, aprobar, ejecutar, revisar cada resultado ficticio y aprobar cierre. Controles de pausa, continuación y cancelación. Hasta 30 tareas y dos reintentos por tarea. Actualiza Kanban, avance, historial y oficina mediante el mismo Workspace. La demo de oficina es independiente. Sin IA real, sin nuevas dependencias. El controlador no sobrevive a una recarga; las tareas e historial sí. Validación local pendiente.
+
+## AO-007.1 — Flujo integrado
+
+Navegación por módulos, centro de control, selección compartida de proyecto, objetivo → plan → aprobar e iniciar → QA → cierre, oficina y Kanban sincronizados. Demo independiente en Oficina 3D. Ver [implementación y pruebas](docs/11-implementacion-AO-007-1.md). Validación pendiente.
