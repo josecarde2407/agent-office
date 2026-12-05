@@ -24,7 +24,7 @@ export default function App() {
   if(step>=demoSteps.length){setRunning(false);return;}
   const timer=window.setTimeout(()=>{
    const next=demoSteps[step];change(next.agentId,next.status);setStep(step+1);
-  },3500);
+  },7000);
   return ()=>window.clearTimeout(timer);
  },[running,step]);
  const current=states[selected.id];
@@ -34,7 +34,7 @@ export default function App() {
  <div className="simulation-controls">
  <button disabled={running} onClick={()=>{reset();setRunning(true);}}>Iniciar simulación</button>
  <button disabled={!running} onClick={()=>setRunning(false)}>Detener</button>
- <button disabled={running||step===0||step>=demoSteps.length} onClick={()=>setRunning(true)}>Continuar</button>
+ <button disabled={running||step>=demoSteps.length||events.length===0} onClick={()=>setRunning(true)}>Continuar</button>
  <button onClick={reset}>Reiniciar</button>
  <small role="status">{running?'En ejecución':step===demoSteps.length?'Finalizada':'Detenida'} · {step}/{demoSteps.length}</small>
  </div>
