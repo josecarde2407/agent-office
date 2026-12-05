@@ -51,3 +51,8 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 - PR apilado sobre AO-006 hasta cerrar PR #3 y #4; sin dependencias nuevas.
 
 - ADR-027 (AO-007): validar conflictos de aprobación por proyecto y agentes reservados, incluyendo QA, en lugar de bloquear globalmente por actividad ajena. Mostrar motivo y permitir elegir QA activo sin omitir aprobación humana.
+
+## AO-007.1
+- ADR-028: navegación local por cinco módulos; mantener el estado de proyecto seleccionado en App y reutilizar ProjectBoard y OrchestratorPanel. El motor 3D se conserva. No se añaden dependencias ni rutas externas.
+- ADR-029: aprobación explícita mediante una sola acción que valida el plan, lo guarda e invoca el primer tick inmediatamente. El temporizador reside en App, no en la vista. El proyecto, Kanban, oficina y QA comparten Workspace; demo independiente solo en Oficina 3D.
+- ADR-030: conservar formularios montados al navegar; bloquear inicio mientras existan borradores de edición. Controlador de ejecución sigue en memoria; recuperación tras recarga se mantiene para AO-008.
