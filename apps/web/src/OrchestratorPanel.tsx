@@ -12,6 +12,8 @@ export default function OrchestratorPanel({data,agents,onChange,disabled,run,set
  const [error,setError]=useState('');
  const locked=!!run&&!['completed','cancelled'].includes(run.phase);
  const problem=plan?planError(plan,data,agents):'';
+ const approvalBlock=disabled?'Detén la demo de oficina y finaliza la edición del agente.':problem;
+ useEffect(()=>{if(approvalBlock)setApproved(false);},[approvalBlock]);
  useEffect(()=>{
   if(!run||run.phase!=='running')return;
   const timer=window.setTimeout(()=>{const next=tick(run,data,agents);onChange(next.data);setRun(next.run);},TICK_MS);
@@ -40,11 +42,11 @@ export default function OrchestratorPanel({data,agents,onChange,disabled,run,set
  {error&&<p role="alert">{error}</p>}
  {plan&&!locked&&<div className="plan-preview">
  <h3>Propuesta para aprobación</h3><p className="note">Objetivo: {plan.objective}</p><p className="note">Alcance: {plan.scope||'Sin definir'}</p>
- <p className="note">QA: {agents.find(a=>a.id===plan.reviewerId)?.name??'No disponible'}</p>
+ <label className="status-picker">Responsable QA<select disabled={disabled} value={plan.reviewerId} onChange={e=>{setApproved(false);setPlan({...plan,reviewerId:e.target.value});}}><option value="">Sin asignar</option>{agents.filter(a=>a.active&&(a.id==='qa'||/\bqa\b|calidad|prueba|validaci[oó]n|testing/i.test(a.name+' '+a.role))).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
  {plan.tasks.map((t,i)=><div key={t.id} className="task-card"><strong>{i+1}. {t.title}</strong><span>{t.description}</span><small>Prioridad {priorityLabels[t.priority]}</small><label className="status-picker">Responsable<select disabled={disabled} value={t.agentId} onChange={e=>{setApproved(false);setPlan({...plan,tasks:plan.tasks.map(x=>x.id===t.id?{...x,agentId:e.target.value}:x)});}}><option value="">Sin asignar</option>{agents.filter(a=>a.active).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label></div>)}
- {problem&&<p role="alert">{problem}</p>}
- <label><input type="checkbox" checked={approved} disabled={disabled||!!problem} onChange={e=>setApproved(e.target.checked)}/> Apruebo este plan y sus responsables.</label>
- <div className="simulation-controls"><button disabled={!approved||!!problem||disabled} onClick={start}>Ejecutar proyecto</button><button onClick={()=>{setPlan(null);setApproved(false);}}>Descartar plan</button></div>
+ {approvalBlock?<p role="alert" className="storage-warning" id="plan-approval-reason"><strong>No se puede aprobar:</strong> {approvalBlock}</p>:<p role="status" id="plan-approval-reason" className="task-notice">Plan válido. Marca la casilla para autorizar su ejecución.</p>}
+ <label><input type="checkbox" checked={approved} disabled={!!approvalBlock} aria-describedby="plan-approval-reason" onChange={e=>setApproved(e.target.checked)}/> Apruebo este plan y sus responsables.</label>
+ <div className="simulation-controls"><button disabled={!approved||!!approvalBlock} onClick={start}>Ejecutar proyecto</button><button onClick={()=>{setPlan(null);setApproved(false);}}>Descartar plan</button></div>
  </div>}
  {run&&<div className="plan-preview"><h3>Ejecución: {data.projects.find(p=>p.id===run.plan.projectId)?.name}</h3><p role="status">{run.message}</p><progress max={run.plan.tasks.length} value={run.index}/><p>{run.index}/{run.plan.tasks.length} tareas revisadas · Reintentos {run.retries}/{MAX_RETRIES}</p>
  {run.phase==='review'&&<p className="note">QA simulado: {agents.find(a=>a.id===run.plan.reviewerId)?.name}. Revisa el resultado ficticio en el Kanban antes de decidir.</p>}
