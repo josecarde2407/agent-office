@@ -49,3 +49,5 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 - ADR-025: aprobación explícita del plan, ejecución secuencial de hasta 30 tareas, dos reintentos máximos por tarea y revisión humana de resultados simulados. Aprobación final obligatoria antes de cerrar; detener al alcanzar límite o estado inesperado.
 - ADR-026: reutilizar Workspace, Kanban y LocalStorage de AO-006 como fuente de verdad; bloqueo de ediciones y demo durante ejecución, pausa, revisión o bloqueo. Cancelación conserva tareas completadas y devuelve la tarea en trabajo/revisión a pendiente. Estado del controlador solo en memoria; recargar no reanuda automáticamente.
 - PR apilado sobre AO-006 hasta cerrar PR #3 y #4; sin dependencias nuevas.
+
+- ADR-027 (AO-007): validar conflictos de aprobación por proyecto y agentes reservados, incluyendo QA, en lugar de bloquear globalmente por actividad ajena. Mostrar motivo y permitir elegir QA activo sin omitir aprobación humana.
