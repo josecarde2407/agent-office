@@ -92,7 +92,7 @@ export default function App(){
  <hr/><h2>Actividad reciente</h2><div className="activity-log">{events.length===0?<p className="note">Sin actividad registrada.</p>:events.map(e=><div key={e.id}><small>{e.time}</small><strong>{agents.find(a=>a.id===e.agentId)?.name}</strong><span>{statuses[e.status].label}</span></div>)}</div>
  </>}</aside></div>
  <ProjectBoard data={workspace} agents={agents} onChange={next=>{reset();saveWorkspace(next);}} disabled={running||!!editing||orchestrationLocked}/>
- <OrchestratorPanel data={workspace} agents={agents} onChange={saveWorkspace} disabled={running||!!editing} run={run} setRun={setRun}/>
+ <OrchestratorPanel data={workspace} agents={agents} onChange={next=>{setStates(initialStates(agents));saveWorkspace(next);}} disabled={running||!!editing} run={run} setRun={setRun}/>
  <p className="note">Las tareas en progreso, revisión o bloqueo tienen prioridad sobre los estados manuales. La simulación de demostración se deshabilita mientras existan estas tareas. No se ejecutan modelos reales.</p>
  <footer>Agent Office · AO-007 · Sin conexiones IA activas</footer></main>;
 }
