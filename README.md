@@ -28,3 +28,7 @@ Seis estados por agente, selección sincronizada, cambio manual, simulación fin
 ## AO-005 — Gestión de agentes
 
 Alta, edición, desactivación y reactivación; color, descripción, instrucciones, proveedor, modelo y límite de tokens configurables. Catálogo versionado en LocalStorage (sin credenciales). Oficina ampliable hasta 24 agentes; solo los activos aparecen en la escena. Los cambios de catálogo reinician la simulación y su historial. La secuencia automática conserva los agentes iniciales activos; los nuevos se prueban con el selector manual. Sin conexiones reales a IA ni nuevas dependencias. Aceptación funcional 14/14 sin observaciones; pendiente evidencia de build.
+
+## AO-006 — Proyectos y tareas
+
+Crear y editar proyectos y tareas, asignar agentes activos, prioridades, Kanban de cinco estados, avance por tareas completadas, historial y LocalStorage. Las tareas actualizan el estado de la oficina, sin ejecución real. Validación local pendiente.
