@@ -37,3 +37,9 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 - AO-004 aprobado 11/11 sin observaciones; squash merge 2070e0d.
 
 - ADR-020: bloquear el cambio de selección durante la edición para evitar pérdida silenciosa del formulario; mostrar capacidad del catálogo. La simulación automática conserva la secuencia original filtrada por agentes iniciales activos; agentes nuevos disponibles para pruebas manuales.
+
+## AO-006
+- ADR-021: proyectos y tareas en almacenamiento local separado, con validación de referencias y hasta 500 eventos de historial. Reutilizar catálogo y estados de agentes; sin nuevas dependencias.
+- ADR-022: cinco estados de tarea, tres prioridades y progreso por proporción de tareas completadas. Máximo una tarea en progreso por agente entre proyectos; sin ejecución IA.
+- ADR-023: tarea en progreso, revisión o bloqueo determina estado visual con prioridad sobre estado manual; desactivar responsable de tarea en progreso la bloquea. La demo anterior se deshabilita durante tareas activas; cambios de tarea reinician demo. No se ejecutan modelos.
+- Rama AO-006 basada temporalmente en AO-005 aceptado funcionalmente, cuyo cierre técnico espera evidencia de build. PR apilado contra AO-005; retarget tras integración.
