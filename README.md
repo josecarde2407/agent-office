@@ -20,3 +20,7 @@ AO-002: estructura npm workspaces, React, TypeScript y Vite; pantalla inicial co
 Documentación en `docs/`. No se requieren credenciales ni APIs de pago.
 
 Repositorio: `josecarde2407/agent-office`.
+
+## AO-004 — Actividad simulada
+
+Seis estados por agente, selección sincronizada, cambio manual, simulación finita con pausa/reanudación/reinicio e historial local en memoria. Movimiento hacia reuniones y regreso, animación de trabajo y señal visual de estado. Validado localmente (11/11 pruebas aprobadas); no utiliza proveedores IA ni nuevas dependencias.
