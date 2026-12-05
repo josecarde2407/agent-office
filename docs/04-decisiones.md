@@ -16,3 +16,10 @@ Fecha: 2026-12-04.
 | ADR-010 | Demo personal sin datos reales | Seguridad y coste | Propuesto |
 
 Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos de GitHub y licencia. No hay infraestructura desplegada.
+
+## AO-003 — Decisiones de implementación
+
+- ADR-011: reutilizar React 19 y agentes existentes; R3F 9 y Drei 10 para Canvas, etiquetas y cámara. Referencias: https://r3f.docs.pmnd.rs/ y https://drei.docs.pmnd.rs/.
+- ADR-012: geometrías primitivas, sin texturas ni modelos externos, renderizado bajo demanda, DPR limitado y sin sombras dinámicas.
+- ADR-013: selección compartida entre escena y lista accesible; carga diferida de la escena y alternativa si WebGL falla.
+- Permisos de GitHub verificados en la cuenta personal; escritura confirmada mediante rama y commits. Validación de dependencias y rendimiento en navegador pendiente.
