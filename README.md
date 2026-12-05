@@ -27,12 +27,16 @@ Seis estados por agente, selección sincronizada, cambio manual, simulación fin
 
 ## AO-005 — Gestión de agentes
 
-Alta, edición, desactivación y reactivación; color, descripción, instrucciones, proveedor, modelo y límite de tokens configurables. Catálogo versionado en LocalStorage (sin credenciales). Oficina ampliable hasta 24 agentes; solo los activos aparecen en la escena. Los cambios de catálogo reinician la simulación y su historial. La secuencia automática conserva los agentes iniciales activos; los nuevos se prueban con el selector manual. Sin conexiones reales a IA ni nuevas dependencias. Aceptación funcional 14/14 sin observaciones; pendiente evidencia de build.
+Alta, edición, desactivación y reactivación; color, descripción, instrucciones, proveedor, modelo y límite de tokens configurables. Catálogo versionado en LocalStorage (sin credenciales). Oficina ampliable hasta 24 agentes; solo los activos aparecen en la escena. Los cambios de catálogo reinician la simulación y su historial. La secuencia automática conserva los agentes iniciales activos; los nuevos se prueban con el selector manual. Sin conexiones reales a IA ni nuevas dependencias. Aceptación funcional 14/14 sin observaciones; build aislado aprobado en ac7a94c; PR #3 integrado.
 
 ## AO-006 — Proyectos y tareas
 
-Crear y editar proyectos y tareas, asignar agentes activos, prioridades, Kanban de cinco estados, avance por tareas completadas, historial y LocalStorage. Las tareas actualizan el estado de la oficina, sin ejecución real. Validación local pendiente.
+Crear y editar proyectos y tareas, asignar agentes activos, prioridades, Kanban de cinco estados, avance por tareas completadas, historial y LocalStorage. Las tareas actualizan el estado de la oficina, sin ejecución real. Build aislado y aceptación consolidada aprobados; PR #4 integrado.
 
 ## AO-007 — Orquestador simulado
 
-Generar plan de un proyecto, revisar responsables, aprobar, ejecutar, revisar cada resultado ficticio y aprobar cierre. Controles de pausa, continuación y cancelación. Hasta 30 tareas y dos reintentos por tarea. Actualiza Kanban, avance, historial y oficina mediante el mismo Workspace. La demo de oficina es independiente. Sin IA real, sin nuevas dependencias. El controlador no sobrevive a una recarga; las tareas e historial sí. Validación local pendiente.
+Generar plan de un proyecto, revisar responsables, aprobar, ejecutar, revisar cada resultado ficticio y aprobar cierre. Controles de pausa, continuación y cancelación. Hasta 30 tareas y dos reintentos por tarea. Actualiza Kanban, avance, historial y oficina mediante el mismo Workspace. La demo de oficina es independiente. Sin IA real, sin nuevas dependencias. El controlador no sobrevive a una recarga; las tareas e historial sí. Build aislado, pruebas de dominio y aceptación acumulada aprobados; PR #5 integrado.
+
+## AO-007.1 — Flujo integrado
+
+Navegación por módulos, centro de control, selección compartida de proyecto, objetivo → plan → aprobar e iniciar → QA → cierre, oficina y Kanban sincronizados. Demo independiente en Oficina 3D. Ver [implementación y pruebas](docs/11-implementacion-AO-007-1.md). Aceptación funcional y visual aprobada, build aprobado en 7d585d6. Consultar [acta de aceptación](docs/12-cierre-fase-simulacion.md). AO-008 pendiente, no iniciado.

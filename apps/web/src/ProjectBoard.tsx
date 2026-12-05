@@ -2,9 +2,9 @@ import {useState,useEffect,type FormEvent} from 'react';
 import type {Agent} from './agents';
 import {taskStatuses,statusLabels,priorities,priorityLabels,progress,record,type Workspace,type Project,type Task,type TaskStatus,type Priority} from './projects';
 
-type Props={data:Workspace;agents:Agent[];onChange:(data:Workspace)=>void;disabled:boolean};
-export default function ProjectBoard({data,agents,onChange,disabled}:Props){
- const [projectId,setProjectId]=useState('');
+type Props={data:Workspace;agents:Agent[];onChange:(data:Workspace)=>void;disabled:boolean;projectId:string;setProjectId:(id:string)=>void;onPlan:()=>void;onDraftChange:(busy:boolean)=>void};
+export default function ProjectBoard({data,agents,onChange,disabled,projectId,setProjectId,onPlan,onDraftChange}:Props){
+
  const project=data.projects.find(p=>p.id===projectId)??data.projects[0];
  const [projectDraft,setProjectDraft]=useState<Project|null>(null);
  const [taskDraft,setTaskDraft]=useState<Task|null>(null);
@@ -14,6 +14,7 @@ export default function ProjectBoard({data,agents,onChange,disabled}:Props){
  useEffect(()=>{if(movedId){document.getElementById('task-'+movedId)?.scrollIntoView({block:'nearest',inline:'nearest'});setMovedId('');}},[movedId,data]);
  const tasks=data.tasks.filter(t=>t.projectId===project?.id);
  const busy=disabled||!!projectDraft||!!taskDraft;
+ useEffect(()=>{onDraftChange(!!projectDraft||!!taskDraft);},[projectDraft,taskDraft,onDraftChange]);
  function newProject(){setError('');setProjectDraft({id:crypto.randomUUID(),name:'',objective:'',scope:''});}
  function saveProject(e:FormEvent){e.preventDefault();if(!projectDraft||disabled)return;const p={...projectDraft,name:projectDraft.name.trim(),objective:projectDraft.objective.trim(),scope:projectDraft.scope.trim()};
   if(!p.name||!p.objective){setError('Completa nombre y objetivo.');return;}
@@ -36,8 +37,8 @@ export default function ProjectBoard({data,agents,onChange,disabled}:Props){
  function move(t:Task,status:TaskStatus){if(busy||status===t.status)return;setNotice('');if(commitTask({...t,status}))setMovedId(t.id);}
  function cancel(){setProjectDraft(null);setTaskDraft(null);setError('');setNotice('');}
  return <section className="panel project-board">
- <div className="section-head"><h2>Proyectos y tareas</h2><button className="manage-button" disabled={busy} onClick={newProject}>+ Proyecto</button></div>
- {disabled&&<p className="note">Detén la simulación o termina la edición del agente para modificar proyectos.</p>}
+ <div className="section-head"><h2>1. Objetivo y tareas</h2><button className="manage-button" disabled={busy} onClick={newProject}>+ Proyecto</button></div>
+ {disabled&&<p className="note">La edición está bloqueada durante la ejecución o demo. Puedes consultar el tablero.</p>}
  {error&&<p role="alert" className="storage-warning">{error}</p>}
  {notice&&<p role="status" className="task-notice">{notice}</p>}
  {projectDraft?<form className="agent-editor" onSubmit={saveProject}>
@@ -45,11 +46,11 @@ export default function ProjectBoard({data,agents,onChange,disabled}:Props){
  <label>Nombre<input required maxLength={100} value={projectDraft.name} onChange={e=>setProjectDraft({...projectDraft,name:e.target.value})}/></label>
  <label>Objetivo<textarea required maxLength={2000} rows={3} value={projectDraft.objective} onChange={e=>setProjectDraft({...projectDraft,objective:e.target.value})}/></label>
  <label>Alcance<textarea maxLength={4000} rows={3} value={projectDraft.scope} onChange={e=>setProjectDraft({...projectDraft,scope:e.target.value})}/></label>
- <div className="simulation-controls"><button disabled={disabled} type="submit">Guardar proyecto</button><button type="button" onClick={cancel}>Cancelar</button></div>
+ <div className="simulation-controls"><button disabled={disabled} type="submit">Guardar objetivo</button><button type="button" onClick={cancel}>Cancelar</button></div>
  </form>:null}
  {!projectDraft&&project?<>
  <div className="project-summary"><label className="status-picker">Proyecto<select disabled={busy} value={project.id} onChange={e=>{setProjectId(e.target.value);setError('');setNotice('');}}>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
- <div className="simulation-controls"><button disabled={busy} onClick={()=>setProjectDraft({...project})}>Editar proyecto</button><button disabled={busy} onClick={newTask}>+ Tarea</button></div>
+ <div className="simulation-controls"><button disabled={busy} onClick={()=>setProjectDraft({...project})}>Editar proyecto</button><button disabled={busy} onClick={newTask}>+ Tarea manual</button><button className="primary-action" disabled={busy} onClick={onPlan}>Ir a planificación</button></div>
  <p><strong>Objetivo:</strong> {project.objective}</p><p><strong>Alcance:</strong> {project.scope||'Sin definir'}</p>
  <label className="status-picker">Avance completado: {progress(tasks)}% ({tasks.filter(t=>t.status==='done').length}/{tasks.length})<progress max={100} value={progress(tasks)}/></label><p className="note">El avance aumenta solo al completar tareas. En progreso o En revisión no cuentan como completadas.</p></div>
  {taskDraft?<form className="agent-editor" onSubmit={saveTask}>
@@ -64,6 +65,6 @@ export default function ProjectBoard({data,agents,onChange,disabled}:Props){
  </form>:null}
  <div className="kanban">{taskStatuses.map(s=><section key={s} className="kanban-column"><h3>{statusLabels[s]} <small>{tasks.filter(t=>t.status===s).length}</small></h3>{tasks.filter(t=>t.status===s).map(t=><article key={t.id} id={'task-'+t.id} className="task-card"><strong>{t.title}</strong><small>{priorityLabels[t.priority]} · {agents.find(a=>a.id===t.agentId)?.name??'Sin asignar'}</small>{t.result&&<p className="note">{t.result}</p>}<button className="manage-button" disabled={busy} onClick={()=>{setError('');setTaskDraft({...t});}}>Editar</button><label className="status-picker">Mover a<select value={t.status} disabled={busy} onChange={e=>move(t,e.target.value as TaskStatus)}>{taskStatuses.map(v=><option key={v} value={v}>{statusLabels[v]}</option>)}</select></label></article>)}</section>)}</div>
  <h3>Historial del proyecto</h3><div className="activity-log">{data.history.filter(h=>h.projectId===project.id).map(h=><div key={h.id}><small>{new Date(h.time).toLocaleString('es-PE')}</small><span>{h.message}</span></div>)}</div>
- </>:!projectDraft?<p className="note">Crea un proyecto para empezar a registrar tareas.</p>:null}
+ </>:!projectDraft?<p className="note">Crea un proyecto con nombre y objetivo. El coordinador podrá proponer tareas automáticamente.</p>:null}
  </section>;
 }

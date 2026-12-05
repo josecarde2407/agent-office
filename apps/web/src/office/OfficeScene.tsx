@@ -6,6 +6,15 @@ import { OrbitControls, Html } from '@react-three/drei';
 import type { Agent } from '../agents';
 
 type Vec = [number, number, number];
+type Zone='desk'|'meeting'|'review'|'waiting';
+function destination(status:AgentStatus,reviewing:boolean):Zone{return reviewing||status==='approval'?'review':status==='coordinating'?'meeting':status==='available'||status==='offline'?'waiting':'desk';}
+function zonePosition(zone:Zone,index:number,home:Vec,meetingZ:number):Vec{
+ if(zone==='desk')return [home[0],0,home[2]+.55];
+ if(zone==='meeting')return [-4.8+(index%12)*.85,0,meetingZ+1.95+Math.floor(index/12)*.85];
+ if(zone==='review')return [-4.8+(index%12)*.85,0,meetingZ+5.2+Math.floor(index/12)*.85];
+ return [-4.8+(index%12)*.85,0,meetingZ+8.3+Math.floor(index/12)*.85];
+}
+
 function Block({at, size, color}: {at:Vec;size:Vec;color:string}) {
  return <mesh position={at}><boxGeometry args={size}/><meshStandardMaterial color={color}/></mesh>;
 }
@@ -25,7 +34,7 @@ function Station({at, selected, onSelect}: {at:Vec;selected:boolean;onSelect:()=
 }
 
 // Scene reacts to domain state; no state transitions are generated here.
-function Avatar({agent,home,status,selected,onSelect,index,meetingZ}:{agent:Agent;home:Vec;status:AgentStatus;selected:boolean;onSelect:()=>void;index:number;meetingZ:number}) {
+function Avatar({agent,home,status,selected,onSelect,index,meetingZ,reviewing,paused}:{agent:Agent;home:Vec;status:AgentStatus;selected:boolean;onSelect:()=>void;index:number;meetingZ:number;reviewing:boolean;paused:boolean}) {
  const body=useRef<Group>(null);
  const left=useRef<Group>(null);
  const right=useRef<Group>(null);
@@ -35,28 +44,34 @@ function Avatar({agent,home,status,selected,onSelect,index,meetingZ}:{agent:Agen
  const elapsed=useRef(0);
  const route=useRef<Vector3[]>([]);
  const lastTarget=useRef('');
- const homePos=useMemo<Vec>(()=>[home[0],0,home[2]+.55],[home[0],home[2]]);
- const meeting:Vec=[-4.8+(index%12)*.85,0,meetingZ+1.95+Math.floor(index/12)*.8];
- useEffect(()=>{invalidate();},[status,invalidate]);
+ const zone=destination(status,reviewing);
+ const goal=useMemo(()=>zonePosition(zone,index,home,meetingZ),[zone,index,home[0],home[2],meetingZ]);
+ const spawn=useRef<Vec>(goal);
+ useEffect(()=>{invalidate();},[status,zone,paused,invalidate]);
  useFrame((_,dt)=>{
   const g=body.current;if(!g)return;
-  const target=status==='coordinating'?meeting:homePos;
+  const target=goal;
   const key=target.join(',');
   if(lastTarget.current!==key){
    lastTarget.current=key;
    const p=g.position;
-   // Use corridors between rows and around the meeting table.
-   const lane=home[2]+1.65;
-   const corridor=5.35;
-   const path=status==='coordinating'
-    ? [[home[0]+1.55,0,p.z],[home[0]+1.35,0,lane],[corridor,0,lane],[corridor,0,target[2]],target]
-    : [[corridor,0,p.z],[corridor,0,lane],[home[0]+1.35,0,lane],[home[0]+1.35,0,homePos[2]],target];
-   route.current=p.distanceTo(new Vector3(...target))<.02?[]:path.map(v=>new Vector3(v[0],0,v[2]));
+   // Route through the side aisle; exit a desk row via its open front lane.
+   const lane=home[2]+1.65,corridor=5.45;
+   const fromDesk=p.z<meetingZ-1.3&&Math.abs(p.x-corridor)>.1;
+   const exitLane=4*Math.round((p.z+1.35)/4)-1.35;
+   const path:Vec[]=[];
+   if(fromDesk)path.push([p.x,0,exitLane]);
+   path.push([corridor,0,fromDesk?exitLane:p.z]);
+   if(zone==='desk')path.push([corridor,0,lane],[home[0],0,lane]);
+   else path.push([corridor,0,target[2]]);
+   path.push(target);
+   route.current=p.distanceTo(new Vector3(...target))<.02?[]:path.map(v=>new Vector3(...v));
   }
+  if(paused){if(left.current)left.current.rotation.x=0;if(right.current)right.current.rotation.x=0;if(legL.current)legL.current.rotation.x=0;if(legR.current)legR.current.rotation.x=0;return;}
   let moving=false;
   if(route.current.length){
    const next=route.current[0],dx=next.x-g.position.x,dz=next.z-g.position.z;
-   const distance=Math.hypot(dx,dz),speed=Math.min(dt,.05)*3.5;
+   const distance=Math.hypot(dx,dz),speed=Math.min(dt,.05)*5.5;
    if(distance<=speed){g.position.copy(next);route.current.shift();}
    else{g.position.x+=dx/distance*speed;g.position.z+=dz/distance*speed;g.rotation.y=Math.atan2(-dx,-dz);moving=true;}
   }
@@ -73,7 +88,7 @@ function Avatar({agent,home,status,selected,onSelect,index,meetingZ}:{agent:Agen
   if(!walking)g.rotation.y=0;
   if(walking||working)invalidate();
  });
- return <group ref={body} position={homePos} onClick={e=>{e.stopPropagation();onSelect();}}>
+ return <group ref={body} position={spawn.current} onClick={e=>{e.stopPropagation();onSelect();}}>
   <group ref={legL} position={[-.15,.66,0]}><Block at={[0,-.17,0]} size={[.25,.35,.3]} color="#34445a"/></group>
   <group ref={legR} position={[.15,.66,0]}><Block at={[0,-.17,0]} size={[.25,.35,.3]} color="#34445a"/></group>
   <Block at={[0,.99,0]} size={[.64,.57,.38]} color={agent.color}/>
@@ -86,11 +101,11 @@ function Avatar({agent,home,status,selected,onSelect,index,meetingZ}:{agent:Agen
  </group>;
 }
 
-export default function OfficeScene({agents,selectedId,onSelect,states}:{agents:Agent[];selectedId:string;onSelect:(a:Agent)=>void;states:AgentStates}) {
+export default function OfficeScene({agents,selectedId,onSelect,states,reviewerId,pausedIds=[]}:{agents:Agent[];selectedId:string;onSelect:(a:Agent)=>void;states:AgentStates;reviewerId?:string;pausedIds?:string[]}) {
  const rows=Math.max(2,Math.ceil(agents.length/3));
- const depth=rows*4+7, meetingZ=(rows-1)*4-3+4.2, centerZ=(depth-10)/2;
+ const depth=rows*4+15, meetingZ=(rows-1)*4-3+4.2, centerZ=(depth-10)/2;
  const positions:Vec[]=agents.map((_,i)=>[(i%3-1)*3.5,0,Math.floor(i/3)*4-3]);
- return <div className="office-canvas"><Canvas key={agents.map(a=>a.id).join('|')} orthographic camera={{position:[13,14,16+centerZ],zoom:40*10/depth,near:.1,far:150}} dpr={[1,1.5]} frameloop="demand" fallback={<p>WebGL no disponible. Utiliza la lista de agentes.</p>}>
+ return <div className="office-canvas"><Canvas key={agents.map(a=>a.id).join('|')} orthographic camera={{position:[13,14,16+centerZ],zoom:40*15/depth,near:.1,far:150}} dpr={[1,1.5]} frameloop="demand" fallback={<p>WebGL no disponible. Utiliza la lista de agentes.</p>}>
  <color attach="background" args={['#dce7f0']}/>
  <ambientLight intensity={1.6}/><directionalLight position={[5,10,4]} intensity={2}/>
  <Block at={[0,-.15,centerZ]} size={[12,.3,depth]} color="#d1d9dc"/>
@@ -98,13 +113,23 @@ export default function OfficeScene({agents,selectedId,onSelect,states}:{agents:
  <Block at={[0,.7,-5]} size={[12,1.4,.2]} color="#eaf0f5"/>
  <Block at={[-6,.7,centerZ]} size={[.2,1.4,depth]} color="#eaf0f5"/>
  {agents.map((a,i)=><Station key={a.id} at={positions[i]} selected={selectedId===a.id} onSelect={()=>onSelect(a)}/>)}
- {agents.map((a,i)=><Avatar key={a.id} agent={a} home={positions[i]} index={i} meetingZ={meetingZ} status={states[a.id]} selected={selectedId===a.id} onSelect={()=>onSelect(a)}/>)}
+ {agents.map((a,i)=><Avatar key={a.id} agent={a} home={positions[i]} index={i} meetingZ={meetingZ} status={states[a.id]??'available'} reviewing={reviewerId===a.id} paused={pausedIds.includes(a.id)} selected={selectedId===a.id} onSelect={()=>onSelect(a)}/>)}
  <group position={[0,0,meetingZ]}>
-  <Block at={[0,.025,0]} size={[3.5,.05,3.3]} color="#acb9cf"/>
+  <Block at={[0,.025,1.2]} size={[10.5,.05,4.3]} color="#acb9cf"/>
   <Block at={[0,.85,0]} size={[1.7,.15,2.1]} color="#ba936d"/>
   <Block at={[0,.4,0]} size={[.35,.8,1.3]} color="#536579"/>
   {[-1.15,1.15].flatMap(x=>[-.6,.6].map(z=><group key={x+','+z} position={[x,0,z]}><Block at={[0,.45,0]} size={[.55,.12,.55]} color="#536579"/><Block at={[0,.2,0]} size={[.12,.4,.12]} color="#536579"/><Block at={[x>0?.25:-.25,.8,0]} size={[.12,.65,.55]} color="#536579"/></group>))}
   <Html position={[0,1.6,0]} center style={{pointerEvents:'none',whiteSpace:'nowrap'}}><span className="agent-tag">Sala de reuniones</span></Html>
+ </group>
+ <group position={[0,0,meetingZ+5.2]}>
+  <Block at={[0,.025,.35]} size={[10.5,.05,2.4]} color="#e8c98e"/>
+  <Block at={[0,.85,-1.05]} size={[2.2,.15,.65]} color="#ba936d"/>
+  <Block at={[0,1.25,-1.15]} size={[.85,.5,.12]} color="#25334a"/>
+  <Html position={[0,1.65,-1.1]} center style={{pointerEvents:'none',whiteSpace:'nowrap'}}><span className="agent-tag">Revisión QA</span></Html>
+ </group>
+ <group position={[0,0,meetingZ+8.3]}>
+  <Block at={[0,.025,.35]} size={[10.5,.05,2.3]} color="#9fc9b7"/>
+  <Html position={[0,1.6,-.9]} center style={{pointerEvents:'none',whiteSpace:'nowrap'}}><span className="agent-tag">Zona de espera</span></Html>
  </group>
  <OrbitControls makeDefault target={[0,0,centerZ]} minZoom={8} maxZoom={85} minPolarAngle={.25} maxPolarAngle={Math.PI/2-.12}/>
  </Canvas></div>;

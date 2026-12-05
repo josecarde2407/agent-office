@@ -6,7 +6,7 @@ Alta, edición, desactivación y reactivación de agentes; nombre, especialidad,
 ## Persistencia
 Clave `agent-office.agents.v1` en LocalStorage del navegador. Validación de estructura, IDs únicos, límite y campos; ante datos inválidos se muestra aviso y catálogo inicial, que reemplazará los datos anteriores solo al guardar. Si falla la escritura, se informa que los cambios son de sesión. No existe sincronización entre navegadores ni persistencia de estados de ejecución. Guardar cambios reinicia estados, simulación e historial.
 
-## Pruebas pendientes (local)
+## Casos de prueba local
 
 ```powershell
 npm ci
@@ -28,7 +28,7 @@ npm run dev
 12. Datos locales inválidos o escritura bloqueada: aviso y recuperación controlada (opcional en perfil de prueba).
 
 ## Limitaciones
-No hay eliminación definitiva, permisos ejecutables, almacenamiento de secretos, orquestación de agentes nuevos ni backend. Las rutas son predefinidas sin colisiones físicas. La cámara se reinicia cuando cambia la composición activa. No se han ejecutado build ni navegador desde ChatGPT; no fusionar hasta aceptación local.
+No hay eliminación definitiva, permisos ejecutables, almacenamiento de secretos, orquestación de agentes nuevos ni backend. Las rutas son predefinidas sin colisiones físicas. La cámara se reinicia cuando cambia la composición activa. ChatGPT no ejecutó build ni navegador; evidencia local registrada abajo.
 
 ## Aceptación funcional
-El usuario confirmó 14/14 pruebas aprobadas sin observaciones: agentes iniciales, alta de sexto y séptimo, expansión, edición y color, configuración IA, validación de campos, cancelación, persistencia, desactivación, reactivación, estados manuales, simulación anterior, oficina vacía y fluidez. No se dispone todavía de salida explícita de build ni de CI. Pendiente cierre técnico.
+El usuario confirmó 14/14 pruebas aprobadas sin observaciones: agentes iniciales, alta de sexto y séptimo, expansión, edición y color, configuración IA, validación de campos, cancelación, persistencia, desactivación, reactivación, estados manuales, simulación anterior, oficina vacía y fluidez. Build aislado aprobado por Codex con Node 22.23.5 en ac7a94c, sin nuevas dependencias. Sin CI registrado. PR #3 integrado mediante merge commit 5f564b4; cierre técnico y funcional aprobado.
