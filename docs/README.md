@@ -12,4 +12,6 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 - [AO-004 — Comportamiento](07-implementacion-AO-004.md)
 - [AO-005 — Gestión de agentes](08-implementacion-AO-005.md)
 
-Estado: AO-001 a AO-004 completados; AO-005 pendiente de validación local. Repositorio creado. Sin infraestructura desplegada.
+- [AO-006 — Proyectos y tareas](09-implementacion-AO-006.md)
+
+Estado: AO-001 a AO-004 completados; AO-005 aceptado funcionalmente, pendiente build; AO-006 pendiente de validación local. Repositorio creado. Sin infraestructura desplegada.
