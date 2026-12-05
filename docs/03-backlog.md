@@ -6,7 +6,7 @@
 | AO-002 | 1 | Repositorio y base React | Arranque local, build sin errores | Completado (8ed24d4) |
 | AO-003 | 1 | Escena low-poly | Cinco escritorios y personajes visibles, cámara operativa | Completado (8/8 pruebas aprobadas) |
 | AO-004 | 1 | Interacción y estados | Selección de agente, panel de información, estado y movimiento simulado | Completado (11/11 pruebas aprobadas) |
-| AO-005 | 2 | Gestión de agentes | Alta, edición, desactivación y configuración de roles | Pendiente |
+| AO-005 | 2 | Gestión de agentes | Alta, edición, desactivación y configuración de roles | Implementado; validación pendiente |
 | AO-006 | 2 | Proyectos y tareas | Crear proyecto, asignar tarea y consultar historial | Pendiente |
 | AO-007 | 3 | Orquestación simulada | Plan aprobado, ejecución secuencial, revisión QA y cierre con límites | Pendiente |
 | AO-008 | 4 | Backend y persistencia local | Reinicio conserva datos; validación de entradas | Pendiente |
