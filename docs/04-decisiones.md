@@ -29,3 +29,11 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 - ADR-015: simulación determinista finita de 16 eventos, intervalo de siete segundos, pausa y reinicio; historial máximo de 40 eventos en memoria. Sin llamadas IA.
 - ADR-016: rutas de puntos predefinidos y animación de extremidades; render bajo demanda con invalidación durante actividad. Sin motor físico ni detección de colisiones; validar trayectorias visualmente.
 - AO-003 aceptado por el usuario (8/8), build exitoso y lockfile confirmado; squash merge c89d056.
+
+## AO-005
+- ADR-017: catálogo versionado en LocalStorage, validación de estructura y aviso ante fallos de lectura/escritura. Sin credenciales ni persistencia de ejecuciones.
+- ADR-018: máximo inicial de 24 agentes; estaciones en filas de tres, sala de reuniones al fondo y cámara adaptada. Solo agentes activos ocupan escritorios.
+- ADR-019: proveedor, modelo, instrucciones y tokens declarativos, sin ejecutar IA. Desactivación reversible; no eliminación definitiva. Cambios de catálogo reinician simulación e historial.
+- AO-004 aprobado 11/11 sin observaciones; squash merge 2070e0d.
+
+- ADR-020: bloquear el cambio de selección durante la edición para evitar pérdida silenciosa del formulario; mostrar capacidad del catálogo. La simulación automática conserva la secuencia original filtrada por agentes iniciales activos; agentes nuevos disponibles para pruebas manuales.

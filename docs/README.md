@@ -7,4 +7,9 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 - [Backlog inicial](03-backlog.md)
 - [Registro de decisiones](04-decisiones.md)
 
-Estado: definiciones iniciales aprobadas por el usuario; decisiones técnicas propuestas, pendientes de validación. No se ha creado repositorio ni desplegado infraestructura.
+- [AO-002 — Aplicación base](05-implementacion-AO-002.md)
+- [AO-003 — Oficina virtual](06-implementacion-AO-003.md)
+- [AO-004 — Comportamiento](07-implementacion-AO-004.md)
+- [AO-005 — Gestión de agentes](08-implementacion-AO-005.md)
+
+Estado: AO-001 a AO-004 completados; AO-005 pendiente de validación local. Repositorio creado. Sin infraestructura desplegada.

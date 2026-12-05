@@ -1,4 +1,4 @@
-import { agents } from './agents';
+import { agents, type Agent } from './agents';
 
 export const statuses = {
  available: {label:'Disponible',color:'#22c55e'},
@@ -11,7 +11,7 @@ export const statuses = {
 export type AgentStatus = keyof typeof statuses;
 export type AgentStates = Record<string,AgentStatus>;
 export type ActivityEvent = {id:number;agentId:string;status:AgentStatus;time:string};
-export const initialStates = ():AgentStates => Object.fromEntries(agents.map(a=>[a.id,'available']));
+export const initialStates = (catalog:Agent[]=agents):AgentStates => Object.fromEntries(catalog.map(a=>[a.id,a.active?'available':'offline']));
 export const demoSteps: readonly {agentId:string;status:AgentStatus}[] = [
  {agentId:'coordinator',status:'coordinating'},
  {agentId:'research',status:'working'},

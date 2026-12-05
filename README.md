@@ -15,7 +15,7 @@ Abrir la URL local que imprime Vite. Para compilar: `npm run build`.
 
 ## Alcance actual
 
-AO-002: estructura npm workspaces, React, TypeScript y Vite; pantalla inicial con cinco agentes seleccionables. Todos los estados son simulados. No hay backend, persistencia ni llamadas IA. AO-003 incorpora una oficina low-poly con Three.js, React Three Fiber y Drei, cámara ortográfica, cinco estaciones, sala de reuniones y selección sincronizada. Compilación y ocho criterios de aceptación de AO-003 aprobados localmente.
+AO-002: estructura npm workspaces, React, TypeScript y Vite; pantalla inicial con cinco agentes seleccionables. Todos los estados son simulados. En AO-002 no había backend, persistencia ni llamadas IA. AO-003 incorpora una oficina low-poly con Three.js, React Three Fiber y Drei, cámara ortográfica, cinco estaciones, sala de reuniones y selección sincronizada. Compilación y ocho criterios de aceptación de AO-003 aprobados localmente.
 
 Documentación en `docs/`. No se requieren credenciales ni APIs de pago.
 
@@ -24,3 +24,7 @@ Repositorio: `josecarde2407/agent-office`.
 ## AO-004 — Actividad simulada
 
 Seis estados por agente, selección sincronizada, cambio manual, simulación finita con pausa/reanudación/reinicio e historial local en memoria. Movimiento hacia reuniones y regreso, animación de trabajo y señal visual de estado. Validado localmente (11/11 pruebas aprobadas); no utiliza proveedores IA ni nuevas dependencias.
+
+## AO-005 — Gestión de agentes
+
+Alta, edición, desactivación y reactivación; color, descripción, instrucciones, proveedor, modelo y límite de tokens configurables. Catálogo versionado en LocalStorage (sin credenciales). Oficina ampliable hasta 24 agentes; solo los activos aparecen en la escena. Los cambios de catálogo reinician la simulación y su historial. La secuencia automática conserva los agentes iniciales activos; los nuevos se prueban con el selector manual. Sin conexiones reales a IA ni nuevas dependencias. Aceptación funcional 14/14 sin observaciones; pendiente evidencia de build.
