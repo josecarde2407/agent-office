@@ -16,4 +16,7 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 
 - [AO-007 — Orquestador](10-implementacion-AO-007.md)
 
-Estado: AO-001 a AO-004 completados; AO-005 aceptado funcionalmente, pendiente build; AO-006 pendiente de validación local. Repositorio creado. Sin infraestructura desplegada.
+- [AO-007.1 — Experiencia y movimientos](11-implementacion-AO-007-1.md)
+- [Cierre de fase de simulación](12-cierre-fase-simulacion.md)
+
+Estado: AO-001 a AO-007.1 aceptados. AO-008 pendiente, no iniciado. Sin infraestructura desplegada.
