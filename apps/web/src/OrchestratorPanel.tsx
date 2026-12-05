@@ -3,8 +3,8 @@ import type {Agent} from './agents';
 import {record,priorityLabels,type Workspace} from './projects';
 import {propose,planError,acceptPlan,tick,review,cancelRun,MAX_RETRIES,type Plan,type Run} from './orchestrator';
 
-type Props={data:Workspace;agents:Agent[];onChange:(data:Workspace)=>void;disabled:boolean;run:Run|null;setRun:Dispatch<SetStateAction<Run|null>>;projectId:string;onStart:()=>void};
-export default function OrchestratorPanel({data,agents,onChange,disabled,run,setRun,projectId,onStart}:Props){
+type Props={data:Workspace;agents:Agent[];onChange:(data:Workspace)=>void;disabled:boolean;run:Run|null;setRun:Dispatch<SetStateAction<Run|null>>;projectId:string;onStart:()=>void;onPlanningChange:(active:boolean)=>void};
+export default function OrchestratorPanel({data,agents,onChange,disabled,run,setRun,projectId,onStart,onPlanningChange}:Props){
 
  const project=data.projects.find(p=>p.id===projectId)??data.projects[0];
  const [plan,setPlan]=useState<Plan|null>(null);
@@ -14,6 +14,7 @@ export default function OrchestratorPanel({data,agents,onChange,disabled,run,set
  const problem=plan?planError(plan,data,agents):'';
  const approvalBlock=disabled?'Detén la demo de oficina y finaliza la edición del agente.':problem;
  useEffect(()=>{setPlan(null);setError('');},[projectId]);
+ useEffect(()=>{onPlanningChange(!!plan&&!locked&&!disabled);},[plan,locked,disabled,onPlanningChange]);
  function generate(){
   if(!project||disabled||locked)return;
   setPlan(propose(project,data,agents));setError('');setRun(null);
@@ -22,7 +23,7 @@ export default function OrchestratorPanel({data,agents,onChange,disabled,run,set
   if(!plan||locked||disabled||plan.projectId!==project?.id)return;
   const reason=planError(plan,data,agents);if(reason){setError(reason);return;}
   const initial:Run={plan,phase:'running',index:0,retries:0,message:'Plan autorizado.'};
-  const next=tick(initial,acceptPlan(plan,data),agents);onChange(next.data);setRun(next.run);setPlan(null);setError('');onStart();
+  const next=tick(initial,acceptPlan(plan,data),agents);onChange(next.data);setRun(next.run);setPlan(null);setError('');onPlanningChange(false);onStart();
  }
  function decide(approve:boolean){if(!run||run.phase!=='review')return;const next=review(run,data,approve);onChange(next.data);setRun(next.run);}
  function pause(){if(run?.phase==='running'){onChange(record(data,run.plan.projectId,'Ejecución pausada'));setRun({...run,phase:'paused',message:'Ejecución pausada por usuario.'});}}
