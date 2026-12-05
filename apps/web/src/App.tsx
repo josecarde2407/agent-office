@@ -44,7 +44,7 @@ export default function App(){
   saveCatalog(editing==='new'?[...agents,agent]:agents.map(a=>a.id===agent.id?agent:a));
   setSelectedId(agent.id);setEditing(null);
  }
- function selectAgent(a:Agent){setSelectedId(a.id);setEditing(null);}
+ function selectAgent(a:Agent){if(editing)return;setSelectedId(a.id);}
  const current=states[selected.id]??'offline';
  return <main>
  <header><div><small>WORKSPACE / DEMO</small><h1>Agent Office</h1><p>Tu equipo de agentes especializados.</p></div><span className="mode">Modo simulado</span></header>
@@ -58,9 +58,9 @@ export default function App(){
  <small role="status">{running?'En ejecución':started&&step===steps.length?'Finalizada':'Detenida'} · {step}/{steps.length}</small>
  </div>
  <SceneBoundary><Suspense fallback={<p>Cargando oficina 3D…</p>}><OfficeScene agents={activeAgents} selectedId={selected.id} onSelect={selectAgent} states={states}/></Suspense></SceneBoundary>
- <p className="note">Arrastra para girar, usa la rueda para acercarte y selecciona un escritorio o personaje. La secuencia automática utiliza los agentes iniciales activos; prueba los nuevos mediante el selector manual.</p>
- <div className="section-head"><h2>Equipo</h2><button className="manage-button" disabled={running||!!editing||agents.length>=MAX_AGENTS} onClick={()=>setEditing('new')}>+ Nuevo agente</button></div>
- <div className="stations">{agents.map(a=><button key={a.id} aria-pressed={selected.id===a.id} onClick={()=>selectAgent(a)} className="station"><div className="avatar" style={{color:a.color}}><i/><b/><em/></div><strong>{a.name}</strong><span>{a.role}</span><small><i className="status-dot" style={{background:statuses[states[a.id]??'offline'].color}}/>{a.active?statuses[states[a.id]??'offline'].label:'Desactivado'}</small></button>)}</div>
+ <p className="note">Arrastra para girar, usa la rueda para acercarte y selecciona un escritorio o personaje. La secuencia automática utiliza los agentes iniciales activos; prueba los nuevos mediante el selector manual. {editing?"Guarda o cancela la edición antes de seleccionar otro agente.":""}</p>
+ <div className="section-head"><h2>Equipo ({agents.length}/{MAX_AGENTS})</h2><button className="manage-button" disabled={running||!!editing||agents.length>=MAX_AGENTS} onClick={()=>setEditing('new')}>+ Nuevo agente</button></div>
+ <div className="stations">{agents.map(a=><button key={a.id} disabled={!!editing} aria-pressed={selected.id===a.id} onClick={()=>selectAgent(a)} className="station"><div className="avatar" style={{color:a.color}}><i/><b/><em/></div><strong>{a.name}</strong><span>{a.role}</span><small><i className="status-dot" style={{background:statuses[states[a.id]??'offline'].color}}/>{a.active?statuses[states[a.id]??'offline'].label:'Desactivado'}</small></button>)}</div>
  </section><aside className="panel">{editing?<AgentEditor key={editing==='new'?'new':selected.id} agent={editing==='edit'?selected:undefined} onSave={saveAgent} onCancel={()=>setEditing(null)}/>:<>
  <small>AGENTE SELECCIONADO</small><h2>{selected.name}</h2><p>{selected.role}</p><hr/>
  <p><i className="status-dot" style={{background:statuses[current].color}}/>{selected.active?statuses[current].label:'Desactivado'} · simulado</p>
