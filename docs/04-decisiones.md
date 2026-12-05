@@ -56,3 +56,5 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 - ADR-028: navegación local por cinco módulos; mantener el estado de proyecto seleccionado en App y reutilizar ProjectBoard y OrchestratorPanel. El motor 3D se conserva. No se añaden dependencias ni rutas externas.
 - ADR-029: aprobación explícita mediante una sola acción que valida el plan, lo guarda e invoca el primer tick inmediatamente. El temporizador reside en App, no en la vista. El proyecto, Kanban, oficina y QA comparten Workspace; demo independiente solo en Oficina 3D.
 - ADR-030: conservar formularios montados al navegar; bloquear inicio mientras existan borradores de edición. Controlador de ejecución sigue en memoria; recuperación tras recarga se mantiene para AO-008.
+
+- ADR-031 (AO-007.1): destinos físicos derivados del estado y rol QA; zonas de espera/reuniones/revisión y escritorio, rutas por pasillos, pausa visual del responsable activo. Planificación y cierre se representan con coordinador disponible. Intervalo de simulación 8 s; animación no controla transiciones de negocio. Sin nuevas dependencias ni cambios de persistencia. Validación WebGL pendiente.
