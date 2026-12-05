@@ -44,11 +44,8 @@ function Avatar({agent,home,status,selected,onSelect,index,meetingZ,reviewing,pa
  const elapsed=useRef(0);
  const route=useRef<Vector3[]>([]);
  const lastTarget=useRef('');
- const homePos=useMemo<Vec>(()=>[home[0],0,home[2]+.55],[home[0],home[2]]);
  const zone=destination(status,reviewing);
- const target=useMemo(()=>zonePosition(zone,index,homePos,meetingZ),[zone,index,homePos,meetingZ]);
- // The desk target uses the original station coordinate, not the seated offset twice.
- const goal:Vec=zone==='desk'?homePos:target;
+ const goal=useMemo(()=>zonePosition(zone,index,home,meetingZ),[zone,index,home[0],home[2],meetingZ]);
  const spawn=useRef<Vec>(goal);
  useEffect(()=>{invalidate();},[status,zone,paused,invalidate]);
  useFrame((_,dt)=>{
@@ -61,15 +58,16 @@ function Avatar({agent,home,status,selected,onSelect,index,meetingZ,reviewing,pa
    // Route through the side aisle; exit a desk row via its open front lane.
    const lane=home[2]+1.65,corridor=5.45;
    const fromDesk=p.z<meetingZ-1.3&&Math.abs(p.x-corridor)>.1;
+   const exitLane=4*Math.round((p.z+1.35)/4)-1.35;
    const path:Vec[]=[];
-   if(fromDesk)path.push([p.x,0,lane]);
-   path.push([corridor,0,fromDesk?lane:p.z]);
+   if(fromDesk)path.push([p.x,0,exitLane]);
+   path.push([corridor,0,fromDesk?exitLane:p.z]);
    if(zone==='desk')path.push([corridor,0,lane],[home[0],0,lane]);
    else path.push([corridor,0,target[2]]);
    path.push(target);
    route.current=p.distanceTo(new Vector3(...target))<.02?[]:path.map(v=>new Vector3(...v));
   }
-  if(paused)return;
+  if(paused){if(left.current)left.current.rotation.x=0;if(right.current)right.current.rotation.x=0;if(legL.current)legL.current.rotation.x=0;if(legR.current)legR.current.rotation.x=0;return;}
   let moving=false;
   if(route.current.length){
    const next=route.current[0],dx=next.x-g.position.x,dz=next.z-g.position.z;
@@ -107,7 +105,7 @@ export default function OfficeScene({agents,selectedId,onSelect,states,reviewerI
  const rows=Math.max(2,Math.ceil(agents.length/3));
  const depth=rows*4+15, meetingZ=(rows-1)*4-3+4.2, centerZ=(depth-10)/2;
  const positions:Vec[]=agents.map((_,i)=>[(i%3-1)*3.5,0,Math.floor(i/3)*4-3]);
- return <div className="office-canvas"><Canvas key={agents.map(a=>a.id).join('|')} orthographic camera={{position:[13,14,16+centerZ],zoom:40*10/depth,near:.1,far:150}} dpr={[1,1.5]} frameloop="demand" fallback={<p>WebGL no disponible. Utiliza la lista de agentes.</p>}>
+ return <div className="office-canvas"><Canvas key={agents.map(a=>a.id).join('|')} orthographic camera={{position:[13,14,16+centerZ],zoom:40*15/depth,near:.1,far:150}} dpr={[1,1.5]} frameloop="demand" fallback={<p>WebGL no disponible. Utiliza la lista de agentes.</p>}>
  <color attach="background" args={['#dce7f0']}/>
  <ambientLight intensity={1.6}/><directionalLight position={[5,10,4]} intensity={2}/>
  <Block at={[0,-.15,centerZ]} size={[12,.3,depth]} color="#d1d9dc"/>
@@ -117,7 +115,7 @@ export default function OfficeScene({agents,selectedId,onSelect,states,reviewerI
  {agents.map((a,i)=><Station key={a.id} at={positions[i]} selected={selectedId===a.id} onSelect={()=>onSelect(a)}/>)}
  {agents.map((a,i)=><Avatar key={a.id} agent={a} home={positions[i]} index={i} meetingZ={meetingZ} status={states[a.id]??'available'} reviewing={reviewerId===a.id} paused={pausedIds.includes(a.id)} selected={selectedId===a.id} onSelect={()=>onSelect(a)}/>)}
  <group position={[0,0,meetingZ]}>
-  <Block at={[0,.025,0]} size={[3.5,.05,3.3]} color="#acb9cf"/>
+  <Block at={[0,.025,1.2]} size={[10.5,.05,4.3]} color="#acb9cf"/>
   <Block at={[0,.85,0]} size={[1.7,.15,2.1]} color="#ba936d"/>
   <Block at={[0,.4,0]} size={[.35,.8,1.3]} color="#536579"/>
   {[-1.15,1.15].flatMap(x=>[-.6,.6].map(z=><group key={x+','+z} position={[x,0,z]}><Block at={[0,.45,0]} size={[.55,.12,.55]} color="#536579"/><Block at={[0,.2,0]} size={[.12,.4,.12]} color="#536579"/><Block at={[x>0?.25:-.25,.8,0]} size={[.12,.65,.55]} color="#536579"/></group>))}
