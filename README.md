@@ -32,3 +32,7 @@ Alta, edición, desactivación y reactivación; color, descripción, instruccion
 ## AO-006 — Proyectos y tareas
 
 Crear y editar proyectos y tareas, asignar agentes activos, prioridades, Kanban de cinco estados, avance por tareas completadas, historial y LocalStorage. Las tareas actualizan el estado de la oficina, sin ejecución real. Validación local pendiente.
+
+## AO-007 — Orquestador simulado
+
+Generar plan de un proyecto, revisar responsables, aprobar, ejecutar, revisar cada resultado ficticio y aprobar cierre. Controles de pausa, continuación y cancelación. Hasta 30 tareas y dos reintentos por tarea. Actualiza Kanban, avance, historial y oficina mediante el mismo Workspace. La demo de oficina es independiente. Sin IA real, sin nuevas dependencias. El controlador no sobrevive a una recarga; las tareas e historial sí. Validación local pendiente.
