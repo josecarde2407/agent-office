@@ -3,7 +3,7 @@ import {record,type Workspace,type Project,type Task} from './projects';
 
 export const MAX_TASKS=30;
 export const MAX_RETRIES=2;
-export const TICK_MS=2500;
+export const TICK_MS=8000;
 export type Plan={projectId:string;tasks:Task[];reviewerId:string;objective:string;scope:string};
 export type Run={plan:Plan;phase:'running'|'paused'|'review'|'final'|'completed'|'cancelled'|'blocked';index:number;retries:number;message:string};
 const normalize=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
