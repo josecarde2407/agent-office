@@ -43,3 +43,11 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 - ADR-022: cinco estados de tarea, tres prioridades y progreso por proporción de tareas completadas. Máximo una tarea en progreso por agente entre proyectos; sin ejecución IA.
 - ADR-023: tarea en progreso, revisión o bloqueo determina estado visual con prioridad sobre estado manual; desactivar responsable de tarea en progreso la bloquea. La demo anterior se deshabilita durante tareas activas; cambios de tarea reinician demo. No se ejecutan modelos.
 - Rama AO-006 basada temporalmente en AO-005 aceptado funcionalmente, cuyo cierre técnico espera evidencia de build. PR apilado contra AO-005; retarget tras integración.
+
+## AO-007
+- ADR-024: planificación determinista por plantillas y coincidencia de especialidades; reutilizar tareas existentes no completadas y asignaciones activas. No simular investigación como evidencia real ni invocar herramientas externas.
+- ADR-025: aprobación explícita del plan, ejecución secuencial de hasta 30 tareas, dos reintentos máximos por tarea y revisión humana de resultados simulados. Aprobación final obligatoria antes de cerrar; detener al alcanzar límite o estado inesperado.
+- ADR-026: reutilizar Workspace, Kanban y LocalStorage de AO-006 como fuente de verdad; bloqueo de ediciones y demo durante ejecución, pausa, revisión o bloqueo. Cancelación conserva tareas completadas y devuelve la tarea en trabajo/revisión a pendiente. Estado del controlador solo en memoria; recargar no reanuda automáticamente.
+- PR apilado sobre AO-006 hasta cerrar PR #3 y #4; sin dependencias nuevas.
+
+- ADR-027 (AO-007): validar conflictos de aprobación por proyecto y agentes reservados, incluyendo QA, en lugar de bloquear globalmente por actividad ajena. Mostrar motivo y permitir elegir QA activo sin omitir aprobación humana.

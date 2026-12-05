@@ -14,4 +14,6 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 
 - [AO-006 — Proyectos y tareas](09-implementacion-AO-006.md)
 
+- [AO-007 — Orquestador](10-implementacion-AO-007.md)
+
 Estado: AO-001 a AO-004 completados; AO-005 aceptado funcionalmente, pendiente build; AO-006 pendiente de validación local. Repositorio creado. Sin infraestructura desplegada.
