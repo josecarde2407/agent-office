@@ -37,7 +37,7 @@ export function planError(plan:Plan,data:Workspace,agents:Agent[]):string{
  if(!agents.some(a=>a.id===plan.reviewerId&&a.active))return 'Se requiere un agente QA activo.';
  if(plan.tasks.some(t=>!agents.some(a=>a.id===t.agentId&&a.active)))return 'Todas las tareas requieren responsable activo.';
  const outstanding=data.tasks.filter(t=>t.projectId===plan.projectId&&t.status!=='done');
- if(outstanding.length&& (outstanding.length!==plan.tasks.length||outstanding.some(t=>!plan.tasks.some(p=>p.id===t.id))))return 'Las tareas cambiaron. Genera otro plan.';
+ if((outstanding.length||plan.tasks.some(t=>data.tasks.some(x=>x.id===t.id)))&& (outstanding.length!==plan.tasks.length||outstanding.some(t=>!plan.tasks.some(p=>p.id===t.id&&p.title===t.title&&p.description===t.description&&p.priority===t.priority&&p.status===t.status&&p.result===t.result))))return 'Las tareas cambiaron. Genera otro plan.';
  if(data.tasks.some(t=>t.status==='working'||t.status==='review'))return 'Finaliza o devuelve a pendiente las tareas activas antes de iniciar.';
  return '';
 }
