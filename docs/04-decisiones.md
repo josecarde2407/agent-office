@@ -23,3 +23,9 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 - ADR-012: geometrías primitivas, sin texturas ni modelos externos, renderizado bajo demanda, DPR limitado y sin sombras dinámicas.
 - ADR-013: selección compartida entre escena y lista accesible; carga diferida de la escena y alternativa si WebGL falla.
 - Permisos de GitHub verificados en la cuenta personal; escritura confirmada mediante rama y commits. Validación de dependencias y rendimiento en navegador pendiente.
+
+## AO-004
+- ADR-014: estados de dominio independientes de Three.js; reutilizar React useState/useEffect y R3F useFrame, sin nuevas dependencias.
+- ADR-015: simulación determinista finita de 16 eventos, intervalo de siete segundos, pausa y reinicio; historial máximo de 40 eventos en memoria. Sin llamadas IA.
+- ADR-016: rutas de puntos predefinidos y animación de extremidades; render bajo demanda con invalidación durante actividad. Sin motor físico ni detección de colisiones; validar trayectorias visualmente.
+- AO-003 aceptado por el usuario (8/8), build exitoso y lockfile confirmado; squash merge c89d056.
