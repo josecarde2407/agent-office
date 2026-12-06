@@ -64,4 +64,6 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 ## AO-008.1
 - ADR-033: extraer módulos TypeScript a packages/domain/src; conservar adaptadores web y las claves de LocalStorage. El dominio no importa React, DOM ni almacenamiento. Reloj e IDs se inyectan mediante DomainContext. No añadir workspace npm ni dependencias en esta fase: imports relativos y compilador existente.
 - ADR-034: centralizar validaciones y transiciones (inicio explícito, tick, QA, pausa, reanudación, cancelación y cierre) sin mover todavía el temporizador ni persistir Run. El intervalo de 8 s permanece en el adaptador web. La autorización de usuario y la exclusión de ejecuciones simultáneas siguen en la interfaz hasta el backend.
-- ADR-035: pruebas deterministas con TypeScript existente y Node; sin framework nuevo. Validación de navegador y build pendiente. SQLite y Fastify fuera de alcance.
+- ADR-035: pruebas deterministas con TypeScript existente y Node; sin framework nuevo. Validación técnica posterior aprobada: test:domain y build PASS, Node 22.23.5, y regresión focalizada en navegador (d2e81ab). SQLite y Fastify fuera de alcance.
+
+- ADR-036: conservar `npm run test:domain` como regresión requerida en siguientes entregas. Cierre AO-008.1 por merge commit del PR #7 con código idéntico al commit validado; solo documentación posterior. Advertencia de chunk 3D no bloqueante; recuperación activa sigue en AO-008.5. Sin CI registrado; AO-008.2 no iniciado.
