@@ -44,3 +44,6 @@ El conector GitHub no ejecuta Node. La validación local posterior comunicada po
 - Comparación Git: frontend, motor 3D, dominio, LocalStorage y package-lock.json sin cambios respecto a la base; manifiesto web idéntico; manifiesto raíz solo agrega scripts db:init y test:db. Sin nuevas dependencias.
 - Advertencias no bloqueantes: API node:sqlite experimental en Node 22 y chunk 3D de 904.94 kB minificado. Coherencia y transiciones dinámicas siguen en dominio/servicio futuro. Validación focalizada, no cobertura exhaustiva; no se encontraron defectos bloqueantes. Sin CI ni revisiones formales registradas al comprobar GitHub.
 - Usuario autorizó cierre por merge commit del PR #8; conservar historial y limitar cambios posteriores al commit validado a documentación. AO-008.3 no iniciado.
+
+## Validación acumulada de main
+Usuario confirmó fast-forward a f12f582, rama sincronizada y limpia antes de pruebas; test:domain PASS, test:db 5/5 PASS, db:init versión 1 en data/agent-office.sqlite y build PASS en 7.18 s (602 módulos). Advertencias conocidas: node:sqlite experimental y chunk 3D 904.94 kB minificado.
