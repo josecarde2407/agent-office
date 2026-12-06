@@ -62,7 +62,7 @@ export default function ProjectBoard({remote,data,agents,onChange,disabled,proje
  </fieldset></form>:null}
  {!projectDraft&&project?<>
  <div className="project-summary"><label className="status-picker">Proyecto<select disabled={busy} value={project.id} onChange={e=>{setProjectId(e.target.value);setError('');setNotice('');}}>{data.projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
- <div className="simulation-controls"><button disabled={busy} onClick={()=>setProjectDraft({...project})}>Editar proyecto</button><button disabled={busy} onClick={newTask}>+ Tarea manual</button>{!remote&&<button className="primary-action" disabled={busy} onClick={onPlan}>Ir a planificación</button>}</div>
+ <div className="simulation-controls"><button disabled={busy} onClick={()=>setProjectDraft({...project})}>Editar proyecto</button><button disabled={busy} onClick={newTask}>+ Tarea manual</button><button className="primary-action" disabled={busy} onClick={onPlan}>Ir a planificación</button></div>
  <p><strong>Objetivo:</strong> {project.objective}</p><p><strong>Alcance:</strong> {project.scope||'Sin definir'}</p>
  <label className="status-picker">Avance completado: {progress(tasks)}% ({tasks.filter(t=>t.status==='done').length}/{tasks.length})<progress max={100} value={progress(tasks)}/></label><p className="note">El avance aumenta solo al completar tareas. En progreso o En revisión no cuentan como completadas.</p></div>
  {taskDraft?<form className="agent-editor" onSubmit={saveTask}>
@@ -77,6 +77,6 @@ export default function ProjectBoard({remote,data,agents,onChange,disabled,proje
  </fieldset></form>:null}
  <div className="kanban">{taskStatuses.map(s=><section key={s} className="kanban-column"><h3>{statusLabels[s]} <small>{tasks.filter(t=>t.status===s).length}</small></h3>{tasks.filter(t=>t.status===s).map(t=><article key={t.id} id={'task-'+t.id} className="task-card"><strong>{t.title}</strong><small>{priorityLabels[t.priority]} · {agents.find(a=>a.id===t.agentId)?.name??'Sin asignar'}</small>{t.result&&<p className="note">{t.result}</p>}<button className="manage-button" disabled={busy} onClick={()=>{setError('');setTaskDraft({...t});}}>Editar</button><label className="status-picker">Mover a<select value={t.status} disabled={busy} onChange={e=>move(t,e.target.value as TaskStatus)}>{taskStatuses.map(v=><option key={v} value={v}>{statusLabels[v]}</option>)}</select></label></article>)}</section>)}</div>
  <h3>Historial del proyecto</h3><div className="activity-log">{data.history.filter(h=>h.projectId===project.id).map(h=><div key={h.id}><small>{new Date(h.time).toLocaleString('es-PE')}</small><span>{h.message}</span></div>)}</div>
- </>:!projectDraft?<p className="note">Crea un proyecto con nombre y objetivo. {remote?'La planificación conectada se habilitará en el siguiente bloque.':'El coordinador podrá proponer tareas automáticamente.'}</p>:null}
+ </>:!projectDraft?<p className="note">Crea un proyecto con nombre y objetivo. El coordinador podrá proponer tareas automáticamente.</p>:null}
  </section>;
 }
