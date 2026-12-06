@@ -60,3 +60,51 @@ test('polling retries after error and removes scheduled work when stopped',async
  const stop=startPolling({load:async()=>{throw Error('offline');},onValue:assert.fail,onError:e=>errors.push(e.message),timer:{schedule:fn=>{jobs.set(++seq,fn);return seq;},cancel:id=>jobs.delete(id)}});
  await flush();assert.deepEqual(errors,['offline']);assert.equal(jobs.size,1);stop();assert.equal(jobs.size,0);
 });
+
+import entityModule from '../../../.web-api-test/apps/web/src/api/entities.js';
+const {entityMutations,createSession}=entityModule;
+test('entity adapters use server IDs and exclude immutable fields',async()=>{
+ const calls=[];
+ const agent={...agentDomain.agents[0],id:'server-agent'};
+ const project={id:'server-project',name:'Proyecto',objective:'Objetivo',scope:''};
+ const task={id:'server-task',projectId:project.id,title:'Tarea',description:'',agentId:agent.id,priority:'medium',status:'pending',result:''};
+ const api=createApi({fetcher:async(url,init)=>{
+  calls.push([url,init.method,JSON.parse(init.body)]);
+  return json(url.includes('/agents')?agent:url.endsWith('/tasks')||url.includes('/tasks/')?task:project);
+ }});
+ const ops=entityMutations(api);
+ assert.deepEqual(await ops.saveAgent({...agent,id:'draft'},false),agent);
+ assert.deepEqual(await ops.saveProject({...project,id:'draft'},false),project);
+ assert.deepEqual(await ops.saveTask({...task,id:'draft'},false),task);
+ await ops.saveTask({...task,status:'done'},true);
+ assert.deepEqual(calls.map(([url,method])=>[url,method]),[['/api/v1/agents','POST'],['/api/v1/projects','POST'],['/api/v1/projects/server-project/tasks','POST'],['/api/v1/tasks/server-task','PATCH']]);
+ assert.ok(calls.every(([, ,body])=>!('id' in body)&&!('projectId' in body)));
+});
+test('session serializes reads and mutations and publishes refreshed state',async()=>{
+ const order=[];let resolveRead;
+ const first=new Promise(resolve=>{resolveRead=resolve;});
+ let reads=0;
+ const session=createSession({snapshot:async()=>{order.push('read');return ++reads===1?first:{revision:reads};}});
+ const pending=session.read(new AbortController().signal);await flush();
+ const published=[];
+ const write=session.write(async()=>{order.push('write');return 'saved';},v=>published.push(v),assert.fail);
+ const later=session.read(new AbortController().signal);
+ await assert.rejects(session.write(async()=>assert.fail(),assert.fail,assert.fail),/en curso/);
+ assert.deepEqual(order,['read']);
+ resolveRead({revision:1});await pending;
+ assert.equal(await write,'saved');await later;
+ assert.deepEqual(order,['read','write','read','read']);assert.deepEqual(published,[{revision:2}]);
+ session.dispose();
+ await assert.rejects(session.read(new AbortController().signal),e=>e.kind==='aborted');
+});
+test('session refreshes conflicts without retrying a mutation',async()=>{
+ const session=createSession({snapshot:async()=>({revision:2})});let writes=0;const published=[];
+ await assert.rejects(session.write(async()=>{writes++;throw new ApiError('http','Conflicto',409);},v=>published.push(v),assert.fail),e=>e.status===409);
+ assert.equal(writes,1);assert.deepEqual(published,[{revision:2}]);
+});
+test('confirmed write remains successful when refresh fails; ambiguous write is never retried',async()=>{
+ const session=createSession({snapshot:async()=>{throw Error('offline');}});const errors=[];
+ assert.equal(await session.write(async()=>42,assert.fail,e=>errors.push(e.message)),42);
+ await assert.rejects(session.write(async()=>{throw new ApiError('timeout','Timeout');},assert.fail,e=>errors.push(e.message)),/incierto/);
+ assert.deepEqual(errors,['offline','offline']);
+});
