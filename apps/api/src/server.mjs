@@ -1,0 +1,50 @@
+import Fastify from 'fastify';
+import { readFileSync } from 'node:fs';
+import { openDatabase, readMigrations } from '../../../packages/persistence/src/database.mjs';
+import { readConfig } from './config.mjs';
+
+const { version } = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
+const errorSchema = {
+  type: 'object', additionalProperties: false, required: ['error'],
+  properties: { error: { type: 'object', additionalProperties: false, required: ['code', 'message'], properties: { code: { type: 'string' }, message: { type: 'string' } } } }
+};
+const emptyQuery = { type: 'object', additionalProperties: false, properties: {} };
+const response = properties => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
+const schema = success => ({ querystring: emptyQuery, response: { 200: success, '4xx': errorSchema, '5xx': errorSchema } });
+const status = { type: 'string', const: 'ok' };
+const errorBody = (code, message) => ({ error: { code, message } });
+
+// The server owns its SQLite connection. No listening socket is opened by this factory.
+export function buildServer({ env = process.env, logger = false, databaseFactory = openDatabase } = {}) {
+  const config = readConfig(env);
+  const app = Fastify({ logger, trustProxy: false, bodyLimit: 16 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false } } });
+  const db = databaseFactory(config.databasePath);
+  const closeDb = () => db.close();
+  app.addHook('onClose', async () => { closeDb(); });
+  app.addHook('onRequest', async (request, reply) => {
+    reply.header('cache-control', 'no-store');
+  });
+  app.setErrorHandler((error, request, reply) => {
+    const statusCode = error.validation ? 400 : (Number.isInteger(error.statusCode) && error.statusCode >= 400 && error.statusCode < 500 ? error.statusCode : 500);
+    if (statusCode === 500) request.log.error({ err: error }, 'Unexpected API error');
+    const code = statusCode === 400 ? 'BAD_REQUEST' : statusCode === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR';
+    const message = statusCode === 400 ? 'Invalid request' : statusCode === 500 ? 'Internal server error' : 'Request rejected';
+    return reply.code(statusCode).send(errorBody(code, message));
+  });
+  app.setNotFoundHandler((request, reply) => reply.code(404).send(errorBody('NOT_FOUND', 'Route not found')));
+  app.get('/api/v1/health', { schema: schema(response({ status })) }, async () => ({ status: 'ok' }));
+  app.get('/api/v1/ready', { schema: schema(response({ status, database: { type: 'string', const: 'ok' }, schemaVersion: { type: 'integer', minimum: 1 } })) }, async (request, reply) => {
+    try {
+      const expected = readMigrations();
+      const applied = db.prepare('SELECT version,name,checksum FROM schema_migrations ORDER BY version').all();
+      const foreignKeys = db.prepare('PRAGMA foreign_keys').get().foreign_keys;
+      if (foreignKeys !== 1 || applied.length !== expected.length || !expected.length || expected.some((m, i) => m.version !== applied[i].version || m.name !== applied[i].name || m.checksum !== applied[i].checksum)) throw new Error('Database not ready');
+      return { status: 'ok', database: 'ok', schemaVersion: applied.at(-1).version };
+    } catch (error) {
+      request.log.warn({ err: error }, 'Database readiness failed');
+      return reply.code(503).send(errorBody('DATABASE_UNAVAILABLE', 'Database not ready'));
+    }
+  });
+  app.get('/api/v1/info', { schema: schema(response({ name: { type: 'string' }, version: { type: 'string' }, apiVersion: { type: 'string', const: 'v1' }, mode: { type: 'string', const: 'local' } })) }, async () => ({ name: 'Agent Office', version, apiVersion: 'v1', mode: 'local' }));
+  return { app, config };
+}
