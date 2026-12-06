@@ -219,3 +219,48 @@ test('restart of blocked run preserves failed attempts and requires cancel',asyn
     await action(app,current,'cancel');
   }finally{await app.close();}
 });
+
+test('recovery rejects corrupt snapshot or missing QA evidence without advancing',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ao-corrupt-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const env={AO_DATABASE_PATH:join(dir,'run.sqlite')};
+  const clock=fakeClock(),ctx=context();
+  let db;
+  const app=buildServer({env,executionClock:clock,executionContext:ctx,databaseFactory:path=>(db=openDatabase(path))}).app;
+  let run;
+  try{
+    const p=await project(app);run=await start(app,p,await plan(app,p));
+    clock.advance();await qa(app,await get(app,run.id),true);
+    db.prepare("DELETE FROM approvals WHERE execution_id=? AND kind='qa'").run(run.id);
+  }finally{await app.close();}
+  assert.throws(()=>buildServer({env,executionClock:fakeClock(),executionContext:ctx}),/Inconsistent persisted execution/);
+  db=openDatabase(env.AO_DATABASE_PATH);
+  try{
+    assert.equal(db.prepare('SELECT current_index FROM executions WHERE id=?').get(run.id).current_index,1);
+    assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+  }finally{db.close();}
+});
+test('approved retry history survives restart and previous step keeps retry count',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ao-retry-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const env={AO_DATABASE_PATH:join(dir,'run.sqlite')},ctx=context();
+  let clock=fakeClock(),app=buildServer({env,executionClock:clock,executionContext:ctx}).app;
+  try{
+    const p=await project(app),run=await start(app,p,await plan(app,p));
+    clock.advance();await qa(app,await get(app,run.id),false);
+    clock.advance();clock.advance();
+    const reviewed=await qa(app,await get(app,run.id),true);
+    assert.equal(reviewed.steps[0].retries,1);
+    assert.equal(reviewed.index,1);
+    await app.close();
+    clock=fakeClock();app=buildServer({env,executionClock:clock,executionContext:ctx}).app;
+    const recovered=await get(app,run.id);
+    assert.equal(recovered.phase,'paused');
+    assert.equal(recovered.steps[0].retries,1);
+    assert.equal(recovered.steps[1].status,'pending');
+    assert.deepEqual(recovered.approvals,reviewed.approvals);
+    assert.equal(clock.size(),0);
+    await action(app,recovered,'resume');clock.advance();clock.advance();
+    assert.equal((await get(app,run.id)).phase,'review');
+  }finally{await app.close();}
+});
