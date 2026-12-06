@@ -30,7 +30,7 @@ test('health, readiness and info contracts', async t => {
   assert.equal(health.headers['cache-control'], 'no-store');
   const ready = await app.inject({ method: 'GET', url: '/api/v1/ready' });
   assert.equal(ready.statusCode, 200);
-  assert.deepEqual(ready.json(), { status: 'ok', database: 'ok', schemaVersion: 1 });
+  assert.deepEqual(ready.json(), { status: 'ok', database: 'ok', schemaVersion: 2 });
   const info = await app.inject({ method: 'GET', url: '/api/v1/info' });
   assert.equal(info.statusCode, 200);
   assert.deepEqual(info.json(), { name: 'Agent Office', version: '0.1.0', apiVersion: 'v1', mode: 'local' });

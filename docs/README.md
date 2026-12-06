@@ -27,4 +27,6 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 
 - [AO-008.4 — Persistencia de entidades](16-implementacion-AO-008-4.md)
 
-Estado: AO-001 a AO-008.3 integrados. AO-008.4 aprobado para cierre (PR #10); AO-008.5 pendiente, no iniciado. Sin infraestructura desplegada.
+- [AO-008.5 — Recuperación de ejecuciones](17-implementacion-AO-008-5.md)
+
+Estado: AO-001 a AO-008.4 integrados. AO-008.5 aprobado para cierre (PR #11); AO-008.6 pendiente, no iniciado. Sin infraestructura desplegada.
