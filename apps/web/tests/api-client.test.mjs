@@ -155,3 +155,54 @@ test('execution control enforces allowed phases and returns confirmed terminal s
  await assert.rejects(ops.control(serverRun('completed'),'cancel'),/no permitida/);
  assert.equal(calls.length,4);
 });
+
+import officeModule from '../../../.web-api-test/apps/web/src/office/connectedState.js';
+const {connectedOffice}=officeModule;
+function officeSnapshot(execution=null,tasks=[],agents=agentDomain.agents){
+ return {workspace:{agents,projects:[],tasks,history:[]},execution};
+}
+test('connected office derives manual task states and excludes inactive agents',()=>{
+ const agents=agentDomain.agents.map(a=>a.id==='data'?{...a,active:false}:a);
+ const tasks=[{...serverTask,status:'working'},{...serverTask,id:'t2',agentId:'research',status:'blocked'},{...serverTask,id:'t3',agentId:'data',status:'working'}];
+ const view=connectedOffice(officeSnapshot(null,tasks,agents),true);
+ assert.equal(view.states.developer,'working');
+ assert.equal(view.states.research,'blocked');
+ assert.equal(view.states.data,'offline');
+ assert.equal(view.states.qa,'available');
+ assert.equal(view.activeAgents.length,4);
+ assert.deepEqual(view.pausedIds,[]);
+});
+test('connected office projects QA from execution steps even when workspace is older',()=>{
+ const view=connectedOffice(officeSnapshot(serverRun('review'),[{...serverTask,status:'working'}]),true);
+ assert.equal(view.states.developer,'approval');
+ assert.equal(view.states.qa,'working');
+ assert.equal(view.reviewerId,'qa');
+ assert.deepEqual(view.pausedIds,[]);
+});
+test('paused execution freezes current worker, resume releases it; pending retry waits',()=>{
+ const paused=serverRun('paused');
+ const view=connectedOffice(officeSnapshot(paused),true);
+ assert.equal(view.states.developer,'working');
+ assert.deepEqual(view.pausedIds,['developer']);
+ const running=connectedOffice(officeSnapshot(serverRun('running')),true);
+ assert.deepEqual(running.pausedIds,[]);
+ const retry=serverRun('running',1);retry.steps[0].status='pending';
+ assert.equal(connectedOffice(officeSnapshot(retry),true).states.developer,'available');
+ assert.equal(connectedOffice(officeSnapshot(serverRun('blocked',2)),true).states.developer,'blocked');
+});
+test('disconnect freezes all visible agents and removes QA designation; reconnect restores snapshot',()=>{
+ const snapshot=officeSnapshot(serverRun('review'));
+ const offline=connectedOffice(snapshot,false,true);
+ assert.ok(Object.values(offline.states).every(s=>s==='offline'));
+ assert.deepEqual(offline.pausedIds,agentDomain.agents.map(a=>a.id));
+ assert.equal(offline.reviewerId,undefined);
+ const restored=connectedOffice(snapshot,true);
+ assert.equal(restored.reviewerId,'qa');
+ assert.equal(restored.states.developer,'approval');
+});
+test('planning and final approval use coordinator; terminal run does not create work',()=>{
+ assert.equal(connectedOffice(officeSnapshot(),true,true).states.coordinator,'coordinating');
+ assert.equal(connectedOffice(officeSnapshot(serverRun('final')),true).states.coordinator,'coordinating');
+ assert.equal(connectedOffice(officeSnapshot(serverRun('completed')),true).states.developer,'available');
+ assert.equal(connectedOffice(officeSnapshot(serverRun('cancelled')),true).states.qa,'available');
+});
