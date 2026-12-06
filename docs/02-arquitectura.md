@@ -45,3 +45,6 @@ ChatGPT Plus no implica API ilimitada. Ollama requiere recursos locales y equipo
 
 ## Estado AO-008.1
 Dominio compartido en `packages/domain/src`: entidades, validaciones, planificación y transiciones. `DomainContext` inyecta reloj e identificadores. El frontend conserva adaptadores, LocalStorage y temporizador; todavía no hay API, SQLite ni runtime servidor. Se reutiliza TypeScript existente y se compilan pruebas con biblioteca ES2022 sin DOM. No se introduce un workspace npm adicional todavía para evitar cambios de lockfile.
+
+## AO-008.2 — Persistencia local
+`packages/persistence` incorpora esquema SQLite versionado, inicialización y pruebas Node. No depende de React ni se importa desde web. Base local `data/agent-office.sqlite`, ignorada por Git. Fastify, repositorios CRUD, migración LocalStorage y recuperación del orquestador siguen pendientes.
