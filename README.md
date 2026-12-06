@@ -40,3 +40,7 @@ Generar plan de un proyecto, revisar responsables, aprobar, ejecutar, revisar ca
 ## AO-007.1 — Flujo integrado
 
 Navegación por módulos, centro de control, selección compartida de proyecto, objetivo → plan → aprobar e iniciar → QA → cierre, oficina y Kanban sincronizados. Demo independiente en Oficina 3D. Ver [implementación y pruebas](docs/11-implementacion-AO-007-1.md). Aceptación funcional y visual aprobada, build aprobado en 7d585d6. Consultar [acta de aceptación](docs/12-cierre-fase-simulacion.md). AO-008 pendiente, no iniciado.
+
+## AO-008.1 — Dominio compartido
+
+Reglas de negocio extraídas a `packages/domain/src`, adaptadores web compatibles y pruebas deterministas sin nuevas dependencias. Ejecutar `npm run test:domain` y `npm run build` desde la raíz. Ver [documentación](docs/13-implementacion-AO-008-1.md). Validación pendiente; SQLite y Fastify no implementados.
