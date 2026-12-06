@@ -52,3 +52,7 @@ Con Node 22.23.5: `npm run test:db` (pruebas aisladas) y `npm run db:init` (crea
 ## AO-008.3 — API REST local
 
 Servidor Fastify en `apps/api`, host 127.0.0.1, puerto 3001 por defecto. Diagnóstico `/api/v1/health`, `/api/v1/ready`, `/api/v1/info`. Ver [documentación](docs/15-implementacion-AO-008-3.md). Lockfile publicado y npm ci aprobado. Con Node 22.23.5: test:domain PASS, test:db 5/5 PASS, test:api 6/6 PASS, build PASS y tres endpoints HTTP 200 en loopback. Ejecutar `npm ci` y `npm run api:start` desde la raíz. PR #9 autorizado para cierre (commit validado c3acf22). Frontend y SQLite aún no conectados por CRUD.
+
+## AO-008.4 — Persistencia de entidades
+
+API local para agentes, proyectos, tareas, historial y workspace. Seed inicial de cinco agentes al iniciar API; `npm run api:start` y `npm run test:api` compilan el dominio con TypeScript existente. Sin dependencias nuevas. Consultar [documentación](docs/16-implementacion-AO-008-4.md). Validación pendiente; frontend conserva LocalStorage.
