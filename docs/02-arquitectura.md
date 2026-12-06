@@ -54,3 +54,6 @@ Dominio compartido en `packages/domain/src`: entidades, validaciones, planificac
 
 ## AO-008.4 — Entidades
 `packages/persistence/src/entities.mjs` contiene repositorio SQLite; `apps/api/src/entity-service.mjs` reutiliza dominio compilado y `entity-routes.mjs` expone contratos HTTP v1. Catálogo inicial idempotente, escrituras e historial transaccionales. Frontend permanece LocalStorage; ejecuciones siguen sin servicio. Validación focalizada aprobada (12/12 grupos de API), persistencia tras reinicio y rollback comprobados. AO-008.5 pendiente.
+
+## AO-008.5 — Ejecuciones
+Servidor local controla planificación y máquina de estados del dominio; SQLite v2 conserva snapshot aprobado, pasos, decisiones y actividad. Scheduler único con recuperación en pausa. Frontend todavía usa su orquestador simulado independiente. Validación pendiente.
