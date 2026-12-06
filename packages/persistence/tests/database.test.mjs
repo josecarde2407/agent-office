@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { openDatabase, migrate } from '../src/database.mjs';
 
 const initial = fileURLToPath(new URL('../migrations/001_initial.sql', import.meta.url));
+const snapshot = fileURLToPath(new URL('../migrations/002_plan_snapshot.sql', import.meta.url));
 const now = '2026-01-01T00:00:00.000Z';
 function fixture(t) {
   const db = openDatabase(':memory:');
@@ -35,8 +36,8 @@ test('initial schema, foreign keys, idempotent migration', t => {
   const names=db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map(r=>r.name);
   assert.deepEqual(names,['activity_logs','agents','approvals','execution_steps','executions','projects','schema_migrations','tasks']);
   const before=db.prepare('SELECT * FROM schema_migrations').all();
-  assert.equal(before.length,1);
-  assert.equal(migrate(db),1);
+  assert.equal(before.length,2);
+  assert.equal(migrate(db),2);
   assert.deepEqual(db.prepare('SELECT * FROM schema_migrations').all(),before);
 });
 test('agent and task constraints, optional assignment and global exclusivity', t => {
@@ -101,7 +102,7 @@ test('transaction rollback and on-disk persistence',t=>{
   try {
     assert.equal(db.prepare("SELECT result FROM tasks WHERE id='t1'").get().result,'Persisted');
     assert.equal(db.prepare("SELECT phase FROM executions WHERE id='e1'").get().phase,'completed');
-    for(const table of ['execution_steps','approvals','activity_logs','schema_migrations']) assert.equal(db.prepare('SELECT count(*) AS n FROM '+table).get().n,1);
+    for(const table of ['execution_steps','approvals','activity_logs']) assert.equal(db.prepare('SELECT count(*) AS n FROM '+table).get().n,1);
   } finally {db.close();}
 });
 test('migration failure rolls back DDL and version; checksum rejects drift',t=>{
@@ -109,15 +110,35 @@ test('migration failure rolls back DDL and version; checksum rejects drift',t=>{
   const dir=mkdtempSync(join(tmpdir(),'agent-office-migrations-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   copyFileSync(initial,join(dir,'001_initial.sql'));
-  const second=join(dir,'002_test.sql');
+  copyFileSync(snapshot,join(dir,'002_plan_snapshot.sql'));
+  const second=join(dir,'003_test.sql');
   writeFileSync(second,'CREATE TABLE rollback_probe (id INTEGER); INVALID SQL;');
   assert.throws(()=>migrate(db,dir));
   assert.equal(db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name='rollback_probe'").get().n,0);
-  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,1);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,2);
   writeFileSync(second,'CREATE TABLE rollback_probe (id INTEGER);');
-  assert.equal(migrate(db,dir),2);
-  assert.equal(migrate(db,dir),2);
+  assert.equal(migrate(db,dir),3);
+  assert.equal(migrate(db,dir),3);
   writeFileSync(second,'CREATE TABLE changed_probe (id INTEGER);');
   assert.throws(()=>migrate(db,dir),/history mismatch/);
-  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,2);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,3);
+});
+
+test('upgrade v1 file preserves data and adds approved plan snapshot',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'agent-office-upgrade-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const migrations=join(dir,'v1');mkdirSync(migrations);copyFileSync(initial,join(migrations,'001_initial.sql'));
+  const path=join(dir,'upgrade.sqlite');
+  let db=openDatabase(path,{directory:migrations});
+  try{seed(db);assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,1);}
+  finally{db.close();}
+  db=openDatabase(path);
+  try{
+    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,2);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM tasks').get().n,2);
+    execution(db,'e1');
+    assert.throws(()=>db.exec("UPDATE executions SET plan_snapshot='not JSON' WHERE id='e1'"));
+    assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
+    assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+  }finally{db.close();}
 });
