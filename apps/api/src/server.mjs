@@ -4,6 +4,9 @@ import { openDatabase, readMigrations } from '../../../packages/persistence/src/
 import { readConfig } from './config.mjs';
 import { createEntityService, EntityError } from './entity-service.mjs';
 import { registerEntityRoutes } from './entity-routes.mjs';
+import { createExecutionService } from './execution-service.mjs';
+import { createExecutionScheduler } from './execution-scheduler.mjs';
+import { registerExecutionRoutes } from './execution-routes.mjs';
 
 const { version } = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
 const errorSchema = {
@@ -17,15 +20,20 @@ const status = { type: 'string', const: 'ok' };
 const errorBody = (code, message) => ({ error: { code, message } });
 
 // The server owns its SQLite connection. No listening socket is opened by this factory.
-export function buildServer({ env = process.env, logger = false, databaseFactory = openDatabase } = {}) {
+export function buildServer({ env = process.env, logger = false, databaseFactory = openDatabase, executionContext, executionClock } = {}) {
   const config = readConfig(env);
   const app = Fastify({ logger, trustProxy: false, bodyLimit: 64 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false } } });
   const db = databaseFactory(config.databasePath);
-  let entities;
-  try { entities = createEntityService(db); entities.seed(); }
+  let entities, executions, recovered;
+  try {
+    entities = createEntityService(db); entities.seed();
+    executions = createExecutionService(db,{context:executionContext});
+    recovered = executions.recover();
+  }
   catch(error) { db.close(); throw error; }
-  const closeDb = () => db.close();
-  app.addHook('onClose', async () => { closeDb(); });
+  const scheduler=createExecutionScheduler(executions,{clock:executionClock,onError:error=>app.log.error({err:error},'Execution scheduler stopped after failure')});
+  app.addHook('onReady', async () => { scheduler.sync(recovered); });
+  app.addHook('onClose', async () => { scheduler.close(); db.close(); });
   app.addHook('onRequest', async (request, reply) => {
     reply.header('cache-control', 'no-store');
   });
@@ -53,5 +61,6 @@ export function buildServer({ env = process.env, logger = false, databaseFactory
   });
   app.get('/api/v1/info', { schema: schema(response({ name: { type: 'string' }, version: { type: 'string' }, apiVersion: { type: 'string', const: 'v1' }, mode: { type: 'string', const: 'local' } })) }, async () => ({ name: 'Agent Office', version, apiVersion: 'v1', mode: 'local' }));
   registerEntityRoutes(app,entities,errorSchema);
+  registerExecutionRoutes(app,executions,scheduler,errorSchema);
   return { app, config };
 }
