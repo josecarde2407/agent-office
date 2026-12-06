@@ -34,7 +34,8 @@ export function createExecutionService(db,{context=defaultContext}={}) {
       if(step.position>run.index&&(step.status!=='pending'||step.retries!==0||decisions.length))fail();
       if(step.position===run.index){
         if(step.retries!==run.retries||decisions.some(a=>a.decision==='approved'))fail();
-        const expected=run.phase==='blocked'&&step.status==='blocked'&&decisions.length===domain.MAX_RETRIES+1?domain.MAX_RETRIES+1:run.retries;
+        const exhausted=run.phase==='blocked'&&run.retries===domain.MAX_RETRIES&&decisions.length===domain.MAX_RETRIES+1;
+        const expected=exhausted?domain.MAX_RETRIES+1:run.retries;
         if(decisions.length!==expected||decisions.some((a,i)=>a.attempt!==i||a.decision!=='rejected'))fail();
         if((run.phase==='running'||run.phase==='paused')&&!['pending','working'].includes(step.status))fail();
         if(run.phase==='review'&&step.status!=='review')fail();
