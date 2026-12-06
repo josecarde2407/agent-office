@@ -44,3 +44,6 @@ Pruebas implementadas: configuración local, tres contratos, validación/404, re
 - Advertencias no bloqueantes: node:sqlite experimental en Node 22; chunk OfficeScene 904.94 kB minificado / 245.10 kB gzip. Sin cambios en frontend, motor 3D, dominio, persistencia ni LocalStorage respecto a la base.
 - Push del commit confirmado por usuario; rama local/remota sincronizada y working tree limpio. No se registran CI ni revisiones formales en GitHub al comprobar. Evidencias locales comunicadas por el usuario; no se ejecutaron nuevas pruebas en el cierre. Ningún defecto bloqueante identificado.
 - Autorización de cierre por merge commit del PR #9; cambios posteriores exclusivamente documentales. Fastify única dependencia directa añadida en implementación. AO-008.4 no iniciado.
+
+## Validación acumulada de main
+Usuario confirmó fast-forward a f4c4d54 y working tree limpio. test:domain PASS, test:db 5/5 PASS, test:api 6/6 PASS y build PASS en 6.39 s (602 módulos). Advertencias conocidas de SQLite experimental y OfficeScene 904.94 kB.
