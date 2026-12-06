@@ -4,10 +4,10 @@ import type {Snapshot} from '../api/client';
 // Pure projection of the last server snapshot. Never advances a run.
 export function connectedOffice(snapshot:Snapshot,connected:boolean,planning=false){
  const {agents,tasks}=snapshot.workspace;
- const run=snapshot.execution;
+ const run=snapshot.execution&& !['completed','cancelled'].includes(snapshot.execution.phase)?snapshot.execution:null;
  const coordinator=agents.find(a=>a.active&&a.id==='coordinator')??agents.find(a=>a.active&&/coordin|planific/i.test(a.name+' '+a.role));
  const step=run?.steps[run.index];
- const reviewerId=connected&&run?.phase==='review'?run.plan.reviewerId:undefined;
+ const reviewerId=connected&&run?.phase==='review'&&agents.some(a=>a.active&&a.id===run.plan.reviewerId)?run.plan.reviewerId:undefined;
  const states:AgentStates={};
  for(const a of agents){
   const assigned=tasks.filter(t=>t.agentId===a.id);
@@ -20,7 +20,7 @@ export function connectedOffice(snapshot:Snapshot,connected:boolean,planning=fal
   else if(assigned.some(t=>t.status==='working'))status='working';
   else if(assigned.some(t=>t.status==='review'))status='approval';
   else if(assigned.some(t=>t.status==='blocked'))status='blocked';
-  else if((planning&&!run||run?.phase==='final')&&coordinator?.id===a.id)status='coordinating';
+  else if(((planning&&!run)||run?.phase==='final')&&coordinator?.id===a.id)status='coordinating';
   states[a.id]=status;
  }
  const activeAgents=agents.filter(a=>a.active);
