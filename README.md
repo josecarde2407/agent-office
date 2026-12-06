@@ -59,4 +59,4 @@ API local para agentes, proyectos, tareas, historial y workspace. Seed inicial d
 
 ## AO-008.5 — Recuperación de ejecuciones (borrador)
 
-API local para planificación, aprobación y ejecución simulada persistente. Migración 002 conserva snapshot del plan; running se recupera pausado. Ejecutar con una única instancia por DB. Frontend permanece independiente. Ver [contratos y validación](docs/17-implementacion-AO-008-5.md). Pruebas pendientes.
+API local para planificación, aprobación y ejecución simulada persistente. Migración 002 conserva snapshot del plan; running se recupera pausado. Exclusividad de instancia por DB mediante companion SQLite; no borrar ni renombrar archivos durante uso. Frontend permanece independiente. Ver [contratos y validación](docs/17-implementacion-AO-008-5.md). Pruebas pendientes.
