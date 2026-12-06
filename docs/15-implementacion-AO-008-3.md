@@ -22,8 +22,8 @@ GET /api/v1/ready — 200 {"status":"ok","database":"ok","schemaVersion":1}. Ver
 GET /api/v1/info — 200 {"name":"Agent Office","version":"0.1.0","apiVersion":"v1","mode":"local"}.
 Sin parámetros de consulta; adicionales rechazados con 400. Errores normalizados {error:{code,message}}; 404 NOT_FOUND, 500 INTERNAL_ERROR, 400 BAD_REQUEST, otros 4xx REQUEST_ERROR. No se exponen mensajes internos ni rutas de DB en respuestas. JSON Schema para respuesta y query; cache-control no-store. No CORS ni autenticación en esta fase.
 
-## Bloqueo y validación
-El entorno de ChatGPT devolvió EAI_AGAIN al consultar registry.npmjs.org. Se fija Fastify en el manifiesto, pero package-lock.json sigue siendo el de la base y no es compatible con npm ci del nuevo workspace. No fusionar hasta generar lockfile real y comprobar pruebas. En entorno con red, desde raíz y Node 22.23.5:
+## Bloqueo inicial resuelto y procedimiento de validación
+Durante la implementación, el entorno de ChatGPT devolvió EAI_AGAIN al consultar registry.npmjs.org. El bloqueo se resolvió generando el lockfile real en el equipo del usuario y validando npm ci; el commit c3acf22 fue publicado tras resolver la autenticación HTTPS. En entorno con red, desde raíz y Node 22.23.5:
 ```sh
 npm install --package-lock-only --ignore-scripts
 npm ci
@@ -34,4 +34,13 @@ npm run build
 npm run api:start
 ```
 Revisar que lockfile solo introduce workspace api y dependencias necesarias, sin actualizaciones ajenas. Confirmar las tres rutas por HTTP y cierre Ctrl+C; tests usan DB :memory: y Fastify Inject. Revisar git status y comprobar que data/ permanece ignorado. Conservar el lockfile en esta rama y validar su commit antes de fusionar.
-Pruebas implementadas: configuración local, tres contratos, validación/404, readiness 503 y health 200, errores 500 sin detalles, cierre de conexión y fallo de inicio. Pendientes de ejecución; no afirmar PASS. No implementar AO-008.4.
+Pruebas implementadas: configuración local, tres contratos, validación/404, readiness 503 y health 200, errores 500 sin detalles, cierre de conexión y fallo de inicio. Resultados aprobados, registrados a continuación. No implementar AO-008.4.
+
+## Aceptación técnica — 2026-12-06
+- Commit validado y publicado: `c3acf2214d3d521942a8c870d24459dc3941c6a7`, base `f12f582`. Node 22.23.5. El commit añade únicamente el lockfile respecto a a8ba2f1.
+- `npm install --package-lock-only --ignore-scripts` y `npm ci` correctos; npm reportó 0 vulnerabilidades durante la validación local (no constituye garantía de seguridad permanente). Lockfile v3, Fastify 5.12.8 fijado, 183 entradas preexistentes sin cambios (excluyendo raíz), 49 entradas nuevas incluidas las del workspace; manifiestos coherentes.
+- `npm run test:domain` PASS; `npm run test:db` 5/5 PASS; `npm run test:api` 6/6 PASS; `npm run build` PASS (602 módulos, 15.18 s en validación manual).
+- HTTP real en 127.0.0.1:3001: health 200 status ok; ready 200 database ok, schemaVersion 1; info 200 Agent Office 0.1.0, API v1, mode local. Cierre seguro de SQLite comprobado en suite y reportado en validación técnica.
+- Advertencias no bloqueantes: node:sqlite experimental en Node 22; chunk OfficeScene 904.94 kB minificado / 245.10 kB gzip. Sin cambios en frontend, motor 3D, dominio, persistencia ni LocalStorage respecto a la base.
+- Push del commit confirmado por usuario; rama local/remota sincronizada y working tree limpio. No se registran CI ni revisiones formales en GitHub al comprobar. Evidencias locales comunicadas por el usuario; no se ejecutaron nuevas pruebas en el cierre. Ningún defecto bloqueante identificado.
+- Autorización de cierre por merge commit del PR #9; cambios posteriores exclusivamente documentales. Fastify única dependencia directa añadida en implementación. AO-008.4 no iniciado.
