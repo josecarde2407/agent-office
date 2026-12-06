@@ -264,3 +264,28 @@ test('approved retry history survives restart and previous step keeps retry coun
     assert.equal((await get(app,run.id)).phase,'review');
   }finally{await app.close();}
 });
+
+test('terminal completed and cancelled runs survive independent restart unchanged',async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ao-terminal-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const env={AO_DATABASE_PATH:join(dir,'run.sqlite')},ctx=context();
+  let clock=fakeClock(),app=buildServer({env,executionClock:clock,executionContext:ctx}).app;
+  try{
+    const p=await project(app);
+    await req(app,'POST','/projects/'+p.id+'/tasks',{title:'Single task',agentId:'developer'},201);
+    const first=await start(app,p,await plan(app,p));
+    clock.advance();
+    const final=await qa(app,await get(app,first.id),true);
+    const completed=await action(app,final,'finish',{approved:true});
+    const second=await start(app,p,await plan(app,p));
+    const cancelled=await action(app,second,'cancel');
+    const snapshot=await req(app,'GET','/workspace');
+    await app.close();
+    clock=fakeClock();app=buildServer({env,executionClock:clock,executionContext:ctx}).app;
+    assert.deepEqual(await get(app,completed.id),completed);
+    assert.deepEqual(await get(app,cancelled.id),cancelled);
+    assert.deepEqual(await req(app,'GET','/workspace'),snapshot);
+    assert.equal(await req(app,'GET','/executions/active'),null);
+    assert.equal(clock.size(),0);
+  }finally{await app.close();}
+});
