@@ -7,3 +7,12 @@ dist/
 coverage/
 
 .domain-test/
+
+# Local SQLite data and journals
+/data/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*

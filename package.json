@@ -9,6 +9,8 @@
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
     "preview": "npm run preview -w apps/web",
-    "test:domain": "tsc -p packages/domain/tsconfig.json && node .domain-test/tests/regression.js && node -e \"console.log('AO-008.1 domain regression: PASS')\""
+    "test:domain": "tsc -p packages/domain/tsconfig.json && node .domain-test/tests/regression.js && node -e \"console.log('AO-008.1 domain regression: PASS')\"",
+    "db:init": "node packages/persistence/src/init.mjs",
+    "test:db": "node --test packages/persistence/tests/database.test.mjs"
   }
 }

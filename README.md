@@ -43,4 +43,8 @@ Navegación por módulos, centro de control, selección compartida de proyecto, 
 
 ## AO-008.1 — Dominio compartido
 
-Reglas de negocio extraídas a `packages/domain/src`, adaptadores web compatibles y pruebas deterministas sin nuevas dependencias. Ejecutar `npm run test:domain` y `npm run build` desde la raíz. Ver [documentación](docs/13-implementacion-AO-008-1.md). Validación técnica aprobada en d2e81ab: test:domain y build PASS con Node 22.23.5; regresión focalizada de navegador aprobada. PR #7 autorizado para cierre. SQLite y Fastify no implementados.
+Reglas de negocio extraídas a `packages/domain/src`, adaptadores web compatibles y pruebas deterministas sin nuevas dependencias. Ejecutar `npm run test:domain` y `npm run build` desde la raíz. Ver [documentación](docs/13-implementacion-AO-008-1.md). Validación técnica aprobada en d2e81ab: test:domain y build PASS con Node 22.23.5; regresión focalizada de navegador aprobada. PR #7 integrado. SQLite corresponde a AO-008.2; Fastify sigue pendiente.
+
+## AO-008.2 — SQLite y migraciones
+
+Con Node 22.23.5: `npm run test:db` (pruebas aisladas) y `npm run db:init` (crea/actualiza `data/agent-office.sqlite`). No se conecta aún el frontend. Ver [implementación](docs/14-implementacion-AO-008-2.md). Validación técnica aprobada en 0a3c6aa con Node 22.23.5: test:domain PASS, test:db 5/5 PASS, db:init idempotente versión 1, ocho tablas e integridad correctas, build PASS. PR #8 autorizado para cierre. Fastify no iniciado.
