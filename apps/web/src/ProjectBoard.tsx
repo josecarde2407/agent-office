@@ -1,6 +1,6 @@
 import {useState,useEffect,type FormEvent} from 'react';
 import type {Agent} from './agents';
-import {taskStatuses,statusLabels,priorities,priorityLabels,progress,record,type Workspace,type Project,type Task,type TaskStatus,type Priority} from './projects';
+import {taskAssignmentError,taskStatuses,statusLabels,priorities,priorityLabels,progress,record,type Workspace,type Project,type Task,type TaskStatus,type Priority} from './projects';
 
 type Props={data:Workspace;agents:Agent[];onChange:(data:Workspace)=>void;disabled:boolean;projectId:string;setProjectId:(id:string)=>void;onPlan:()=>void;onDraftChange:(busy:boolean)=>void};
 export default function ProjectBoard({data,agents,onChange,disabled,projectId,setProjectId,onPlan,onDraftChange}:Props){
@@ -26,9 +26,7 @@ export default function ProjectBoard({data,agents,onChange,disabled,projectId,se
  function commitTask(t:Task){
   const agent=agents.find(a=>a.id===t.agentId);
   const previous=data.tasks.find(x=>x.id===t.id);
-  if(t.agentId&&!agent?.active&&t.agentId!==previous?.agentId){setError('Selecciona un agente activo o deja la tarea sin asignar.');return false;}
-  if(t.status==='working'&&!agent?.active){setError('Para iniciar una tarea asigna un agente activo.');return false;}
-  if(t.status==='working'&&data.tasks.some(x=>x.id!==t.id&&x.agentId===t.agentId&&x.status==='working')){setError('El agente ya tiene una tarea en progreso.');return false;}
+  const reason=taskAssignmentError(t,data,agents);if(reason){setError(reason);return false;}
   const message=(previous?'Tarea actualizada: ':'Tarea creada: ')+t.title+' · '+statusLabels[t.status]+' · '+priorityLabels[t.priority]+' · '+(agent?.name??'Sin asignar');
   onChange(record({...data,tasks:previous?data.tasks.map(x=>x.id===t.id?t:x):[...data.tasks,t]},t.projectId,message));
   setError('');setNotice(t.title+' → '+statusLabels[t.status]);return true;

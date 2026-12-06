@@ -4,7 +4,8 @@ import AgentEditor from './AgentEditor';
 import ProjectBoard from './ProjectBoard';
 import OrchestratorPanel from './OrchestratorPanel';
 import {tick,TICK_MS,type Run} from './orchestrator';
-import {loadWorkspace,PROJECT_KEY,record,progress,type Workspace} from './projects';
+import {loadWorkspace,PROJECT_KEY,blockInactiveAssignments,progress,type Workspace} from './projects';
+import {domainContext} from './domainContext';
 import {statuses,initialStates,demoSteps,type AgentStatus,type ActivityEvent} from './agentActivity';
 const OfficeScene=lazy(()=>import('./office/OfficeScene'));
 class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}>{
@@ -64,8 +65,7 @@ export default function App(){
   return ()=>window.clearTimeout(timer);
  },[running,step,agents]);
  function saveCatalog(next:Agent[]){
-  const changed=workspace.tasks.filter(t=>t.status==='working'&&!next.some(a=>a.id===t.agentId&&a.active));
-  if(changed.length){let updated:Workspace={...workspace,tasks:workspace.tasks.map(t=>changed.some(x=>x.id===t.id)?{...t,status:'blocked'}:t)};for(const t of changed)updated=record(updated,t.projectId,'Tarea bloqueada por desactivación: '+t.title);saveWorkspace(updated);}
+  const updated=blockInactiveAssignments(workspace,next,domainContext);if(updated!==workspace)saveWorkspace(updated);
   reset();setStates(initialStates(next));setAgents(next);
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next));setWarning('');}
   catch{setWarning('No se pudo guardar en el navegador. Cambios solo durante esta sesión.');}

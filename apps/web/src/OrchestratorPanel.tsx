@@ -1,7 +1,7 @@
 import {useState,useEffect,type Dispatch,type SetStateAction} from 'react';
 import type {Agent} from './agents';
-import {record,priorityLabels,type Workspace} from './projects';
-import {propose,planError,acceptPlan,tick,review,cancelRun,MAX_RETRIES,type Plan,type Run} from './orchestrator';
+import {priorityLabels,type Workspace} from './projects';
+import {propose,planError,startRun,review,stopRun,pauseRun,resumeRun,finishRun,MAX_RETRIES,type Plan,type Run} from './orchestrator';
 
 type Props={data:Workspace;agents:Agent[];onChange:(data:Workspace)=>void;disabled:boolean;run:Run|null;setRun:Dispatch<SetStateAction<Run|null>>;projectId:string;onStart:()=>void;onPlanningChange:(active:boolean)=>void};
 export default function OrchestratorPanel({data,agents,onChange,disabled,run,setRun,projectId,onStart,onPlanningChange}:Props){
@@ -21,15 +21,13 @@ export default function OrchestratorPanel({data,agents,onChange,disabled,run,set
  }
  function start(){
   if(!plan||locked||disabled||plan.projectId!==project?.id)return;
-  const reason=planError(plan,data,agents);if(reason){setError(reason);return;}
-  const initial:Run={plan,phase:'running',index:0,retries:0,message:'Plan autorizado.'};
-  const next=tick(initial,acceptPlan(plan,data),agents);onChange(next.data);setRun(next.run);setPlan(null);setError('');onPlanningChange(false);onStart();
+  const next=startRun(plan,data,agents);if('error' in next){setError(next.error);return;}onChange(next.data);setRun(next.run);setPlan(null);setError('');onPlanningChange(false);onStart();
  }
  function decide(approve:boolean){if(!run||run.phase!=='review')return;const next=review(run,data,approve);onChange(next.data);setRun(next.run);}
- function pause(){if(run?.phase==='running'){onChange(record(data,run.plan.projectId,'Ejecución pausada'));setRun({...run,phase:'paused',message:'Ejecución pausada por usuario.'});}}
- function resume(){if(run?.phase==='paused'){onChange(record(data,run.plan.projectId,'Ejecución reanudada'));setRun({...run,phase:'running',message:'Ejecución reanudada.'});}}
- function cancel(){if(run&&locked){onChange(cancelRun(run,data));setRun({...run,phase:'cancelled',message:'Cancelada. Se conservan tareas completadas.'});}}
- function finish(){if(run?.phase==='final'){onChange(record(data,run.plan.projectId,'Proyecto cerrado: aprobación final humana.'));setRun({...run,phase:'completed',message:'Ejecución completada y cerrada.'});}}
+ function pause(){if(run?.phase==='running'){const next=pauseRun(run,data);onChange(next.data);setRun(next.run);}}
+ function resume(){if(run?.phase==='paused'){const next=resumeRun(run,data);onChange(next.data);setRun(next.run);}}
+ function cancel(){if(run&&locked){const next=stopRun(run,data);onChange(next.data);setRun(next.run);}}
+ function finish(){if(run?.phase==='final'){const next=finishRun(run,data);onChange(next.data);setRun(next.run);}}
  return <section className="panel project-board">
  <div className="section-head"><h2>2. Plan y ejecución</h2><span>Simulado</span></div>
  <p className="note">Procesa tareas del proyecto, no la demostración de oficina. No consulta fuentes externas, ejecuta código ni utiliza modelos reales.</p>
