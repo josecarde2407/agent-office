@@ -23,4 +23,4 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 
 - [AO-008.2 — SQLite y migraciones](14-implementacion-AO-008-2.md)
 
-Estado: AO-001 a AO-008.1 integrados. AO-008.2 implementado, pendiente validación. Sin infraestructura desplegada.
+Estado: AO-001 a AO-008.1 integrados. AO-008.2 aprobado para cierre (PR #8); AO-008.3 pendiente, no iniciado. Sin infraestructura desplegada.
