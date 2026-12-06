@@ -1,5 +1,4 @@
-import { randomUUID } from 'node:crypto';
-import { createHash } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import domain from './domain.mjs';
 import { EntityError } from './entity-service.mjs';
 import { createEntityRepository } from '../../../packages/persistence/src/entities.mjs';
@@ -8,7 +7,6 @@ import { createExecutionRepository } from '../../../packages/persistence/src/exe
 const conflict = message => new EntityError(409,'CONFLICT',message);
 const invalid = message => new EntityError(400,'BAD_REQUEST',message);
 const missing = message => new EntityError(404,'NOT_FOUND',message);
-const terminal = phase => phase==='completed'||phase==='cancelled';
 const defaultContext={newId:randomUUID,now:()=>new Date().toISOString()};
 // Only a server-generated proposal can be accepted. Deterministic IDs and digest
 // bind the approval to the exact current proposal and relevant catalog/workspace.
@@ -140,11 +138,9 @@ export function createExecutionService(db,{context=defaultContext}={}) {
       const run=entities.transaction(()=>{const id=runs.active();if(!id)return null;const active=get(id);assertRecoverable(active,entities.workspace());return active;});
       return run?.phase==='running'?transition(run.id,'recover'):run;
     },
-    tick(){
-      const id=runs.active();
-      if(!id)return null;
-      const run=get(id);
-      return run.phase==='running'?transition(id,'tick'):run;
+    tick(id){
+      const run=entities.transaction(()=>{const activeId=runs.active();return activeId===id?get(id):null;});
+      return run?.phase==='running'?transition(id,'tick'):run;
     }
   };
 }
