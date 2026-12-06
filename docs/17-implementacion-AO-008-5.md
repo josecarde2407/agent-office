@@ -58,3 +58,6 @@ Pruebas adicionales (5 grupos): rechazo entre procesos sin cambiar ejecución/wo
 - Verificación Git: lockfile y migración 001 idénticos a la base; frontend completo (incluye motor 3D y LocalStorage), fuentes del dominio y manifiestos sin cambios. Migración 002 idéntica a 3723d219. No nuevas dependencias. Advertencia de concurrencia inicial resuelta bajo protocolo de instancia única local.
 - Restricciones: no eliminar, sustituir ni renombrar DB/companion abiertos; filesystem local confiable, no acceso directo ni clientes antiguos que omitan el protocolo. No coordinación distribuida; loopback no equivale a autenticación. Fallo del scheduler requiere intervención o reinicio. Advertencias no bloqueantes: node:sqlite experimental en Node 22 y chunk 3D de 904.94 kB.
 - Evidencias de pruebas provienen del informe local; no se ejecutaron nuevamente durante cierre. No se registraron CI ni revisiones formales en GitHub al verificar. Usuario autorizó merge commit del PR #11; solo documentación posterior al commit aprobado. AO-008.6 no iniciado.
+
+## Validación acumulada de main
+Usuario confirmó fast-forward a 233803b, árbol limpio, main/origin/main coincidentes, test:domain PASS, test:db 6/6 PASS (338.1453 ms), test:api 26/26 PASS (6290.4742 ms), build PASS 4.80 s (602 módulos). Advertencias conocidas SQLite experimental y chunk 3D 904.94 kB no bloqueantes.
