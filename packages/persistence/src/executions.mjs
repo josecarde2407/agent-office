@@ -1,13 +1,14 @@
 // Persisted execution state. Every write is called inside the service's transaction.
 export function createExecutionRepository(db) {
   const active = () => db.prepare("SELECT id FROM executions WHERE phase NOT IN ('completed','cancelled')").get()?.id;
+  const revision = () => ({logs:db.prepare('SELECT coalesce(max(rowid),0) AS n FROM activity_logs').get().n,runs:db.prepare('SELECT coalesce(max(rowid),0) AS n FROM executions').get().n});
   function get(id) {
     const row=db.prepare('SELECT * FROM executions WHERE id=?').get(id);
     if(!row)return undefined;
     const steps=db.prepare('SELECT id,task_id AS taskId,position,agent_id AS agentId,title,description,priority,status,retries,result FROM execution_steps WHERE execution_id=? ORDER BY position').all(id);
     const approvals=db.prepare('SELECT id,step_id AS stepId,kind,decision,attempt,decided_at AS decidedAt,note FROM approvals WHERE execution_id=? ORDER BY rowid').all(id);
     const plan=row.plan_snapshot===null?null:JSON.parse(row.plan_snapshot);
-    if(!plan)throw Error('Execution has no approved plan snapshot');
+    if(!plan||plan.projectId!==row.project_id||plan.reviewerId!==row.reviewer_id||plan.objective!==row.objective||plan.scope!==row.scope)throw Error('Execution has no consistent approved plan snapshot');
     if(steps.length!==row.task_count||steps.some((s,i)=>s.position!==i))throw Error('Invalid persisted execution steps');
     return {id:row.id,plan,phase:row.phase,index:row.current_index,retries:row.retries,message:row.message,createdAt:row.created_at,updatedAt:row.updated_at,steps,approvals};
   }
@@ -36,5 +37,5 @@ export function createExecutionRepository(db) {
   function log(id,h,eventType) {
     db.prepare('INSERT INTO activity_logs(id,project_id,execution_id,event_type,message,occurred_at) VALUES (?,?,?,?,?,?)').run(h.id,h.projectId,id,eventType,h.message,h.time);
   }
-  return {active,get,insert,update,approve,log};
+  return {active,revision,get,insert,update,approve,log};
 }
