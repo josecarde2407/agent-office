@@ -14,6 +14,7 @@
     "db:init": "node packages/persistence/src/init.mjs",
     "test:db": "node --test packages/persistence/tests/database.test.mjs",
     "api:start": "npm run start -w apps/api",
-    "test:api": "npm run test -w apps/api"
+    "test:api": "npm run test -w apps/api",
+    "test:web-api": "tsc -p apps/web/tsconfig.api-test.json && node --test apps/web/tests/api-client.test.mjs"
   }
 }
