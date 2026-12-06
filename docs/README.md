@@ -25,4 +25,6 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 
 - [AO-008.3 — Fastify y API REST](15-implementacion-AO-008-3.md)
 
-Estado: AO-001 a AO-008.2 integrados. AO-008.3 aprobado para cierre (PR #9); AO-008.4 pendiente, no iniciado. Sin infraestructura desplegada.
+- [AO-008.4 — Persistencia de entidades](16-implementacion-AO-008-4.md)
+
+Estado: AO-001 a AO-008.3 integrados. AO-008.4 aprobado para cierre (PR #10); AO-008.5 pendiente, no iniciado. Sin infraestructura desplegada.

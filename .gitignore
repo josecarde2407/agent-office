@@ -16,3 +16,5 @@ coverage/
 *.sqlite3-*
 *.db
 *.db-*
+
+.domain-runtime/
