@@ -24,4 +24,12 @@ El test compila con ES2022 sin DOM, tipos ambientales desactivados y ejecuta ase
 Regresión manual: catálogo, proyectos, persistencia al recargar, planificación, aprobación, animaciones, QA, pausa, reintentos, cancelación, cierre y navegación. No se requiere borrar LocalStorage.
 
 ## Límites de verificación
-Implementación remota revisada por lectura y comparación de Git. No se ha ejecutado build ni pruebas de la rama desde ChatGPT: el entorno local de trabajo no puede resolver github.com y el conector GitHub no ejecuta código. Validar localmente antes de fusionar. Sin SQLite, Fastify ni nuevas dependencias. La persistencia de ejecución sigue pendiente de AO-008.5.
+Implementación remota revisada por lectura y comparación de Git. La validación local posterior, comunicada por el usuario, se registra abajo. ChatGPT no ejecutó una nueva compilación durante el cierre. Sin SQLite, Fastify ni nuevas dependencias. La persistencia de ejecución sigue pendiente de AO-008.5.
+
+## Aceptación técnica — 2026-12-06
+- Commit validado: `d2e81ab8d74d7c5fe7da6c4eac95cd911557e128`, referencia remota coincidente.
+- Node 22.23.5: `npm run test:domain` PASS (0); `npm run build` PASS (0). Advertencia no bloqueante: chunk 3D de 904.94 kB minificado.
+- Navegador con datos sintéticos: crear proyecto, generar y aprobar plan, pausa/reanudación, revisión QA, avance 33%, cancelación y recarga; se conservaron tarea completada, avance e historial.
+- Revisión estática: dominio sin React, DOM, LocalStorage ni APIs del navegador; reloj e IDs inyectados. Claves `agent-office.agents.v1` y `agent-office.projects.v1` preservadas. Reglas de asignación y orquestación revisadas.
+- Lockfile y manifiesto web idénticos a main anterior; manifiesto raíz solo añade test:domain. Sin nuevas dependencias. Sin CI ni revisiones formales registradas en GitHub al verificar.
+- Resultado: ningún defecto bloqueante detectado; regresión focalizada, no aceptación exhaustiva. Ejecución activa no se recupera al recargar; pendiente AO-008.5. Usuario autorizó merge commit del PR #7. AO-008.2 no iniciado.
