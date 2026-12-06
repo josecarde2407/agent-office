@@ -48,3 +48,6 @@ Dominio compartido en `packages/domain/src`: entidades, validaciones, planificac
 
 ## AO-008.2 — Persistencia local
 `packages/persistence` incorpora esquema SQLite versionado, inicialización y pruebas Node. No depende de React ni se importa desde web. Base local `data/agent-office.sqlite`, ignorada por Git. Fastify, repositorios CRUD, migración LocalStorage y recuperación del orquestador siguen pendientes.
+
+## AO-008.3 — API local
+`apps/api` contiene servidor Fastify 5 ESM, fábrica sin escucha para pruebas, configuración loopback, diagnósticos HTTP v1 y ciclo de vida SQLite. El frontend sigue en modo LocalStorage. Lockfile generado localmente y publicado; instalación reproducible y pruebas de API aprobadas (6/6). CRUD, persistencia de entidades y conexión del frontend pendientes.

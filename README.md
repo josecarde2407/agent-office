@@ -47,4 +47,8 @@ Reglas de negocio extraídas a `packages/domain/src`, adaptadores web compatible
 
 ## AO-008.2 — SQLite y migraciones
 
-Con Node 22.23.5: `npm run test:db` (pruebas aisladas) y `npm run db:init` (crea/actualiza `data/agent-office.sqlite`). No se conecta aún el frontend. Ver [implementación](docs/14-implementacion-AO-008-2.md). Validación técnica aprobada en 0a3c6aa con Node 22.23.5: test:domain PASS, test:db 5/5 PASS, db:init idempotente versión 1, ocho tablas e integridad correctas, build PASS. PR #8 autorizado para cierre. Fastify no iniciado.
+Con Node 22.23.5: `npm run test:db` (pruebas aisladas) y `npm run db:init` (crea/actualiza `data/agent-office.sqlite`). No se conecta aún el frontend. Ver [implementación](docs/14-implementacion-AO-008-2.md). Validación técnica aprobada en 0a3c6aa con Node 22.23.5: test:domain PASS, test:db 5/5 PASS, db:init idempotente versión 1, ocho tablas e integridad correctas, build PASS. PR #8 integrado. Fastify corresponde a AO-008.3.
+
+## AO-008.3 — API REST local
+
+Servidor Fastify en `apps/api`, host 127.0.0.1, puerto 3001 por defecto. Diagnóstico `/api/v1/health`, `/api/v1/ready`, `/api/v1/info`. Ver [documentación](docs/15-implementacion-AO-008-3.md). Lockfile publicado y npm ci aprobado. Con Node 22.23.5: test:domain PASS, test:db 5/5 PASS, test:api 6/6 PASS, build PASS y tres endpoints HTTP 200 en loopback. Ejecutar `npm ci` y `npm run api:start` desde la raíz. PR #9 autorizado para cierre (commit validado c3acf22). Frontend y SQLite aún no conectados por CRUD.
