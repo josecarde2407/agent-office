@@ -5,7 +5,7 @@ import OrchestratorPanel from '../OrchestratorPanel';
 import {executionMutations} from './execution';
 import type {Execution} from './client';
 import {MAX_AGENTS,type Agent} from '../agents';
-import {createApi,ApiError,type Snapshot} from './client';
+import {createApi,type Snapshot} from './client';
 import {createSession,entityMutations} from './entities';
 import {startPolling} from './polling';
 
@@ -13,6 +13,7 @@ const message=(reason:unknown)=>reason instanceof Error?reason.message:'Error de
 export default function ConnectionPanel({onDemo}:{onDemo:()=>void}){
  const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
  const [lastRun,setLastRun]=useState<Execution|null>(null);
+ const observedRun=useRef<Execution|null>(null);
 
  const [error,setError]=useState('');
  const [mutationError,setMutationError]=useState('');
@@ -27,7 +28,7 @@ export default function ConnectionPanel({onDemo}:{onDemo:()=>void}){
  const api=useRef(createApi()).current;
  const session=useRef<ReturnType<typeof createSession>|null>(null);
  const busyRef=useRef(false);
- const publish=useCallback((value:Snapshot)=>{setSnapshot(value);setError('');if(value.execution){setLastRun(value.execution);}else setLastRun(previous=>previous&&['completed','cancelled'].includes(previous.phase)?previous:null);},[]);
+ const publish=useCallback((value:Snapshot)=>{setSnapshot(value);setError('');if(value.execution){observedRun.current=value.execution;setLastRun(value.execution);}else if(observedRun.current&&!['completed','cancelled'].includes(observedRun.current.phase)){observedRun.current=null;setLastRun(null);}},[]);
  const unavailable=useCallback((reason:unknown)=>setError(message(reason)),[]);
  useEffect(()=>{
   const current=createSession(api);session.current=current;
@@ -37,8 +38,8 @@ export default function ConnectionPanel({onDemo}:{onDemo:()=>void}){
  const active=!!snapshot?.execution&&!['completed','cancelled'].includes(snapshot.execution.phase);
  const unavailableForAction=!snapshot||!!error||busy;
  const disabled=unavailableForAction||active;
- const shownRun=snapshot?.execution??lastRun;
  const chosenId=snapshot?.execution?.plan.projectId??(snapshot?.workspace.projects.some(p=>p.id===projectId)?projectId:snapshot?.workspace.projects[0]?.id??'');
+ const shownRun=snapshot?.execution??(lastRun?.plan.projectId===chosenId?lastRun:null);
  const catalog=snapshot?.workspace.agents??[];
  const selected=catalog.find(a=>a.id===selectedId)??catalog[0];
  const entities=entityMutations(api);
@@ -61,7 +62,7 @@ export default function ConnectionPanel({onDemo}:{onDemo:()=>void}){
  async function runAction(operation:()=>Promise<Execution>){
   const result=await mutate(operation,true);
   // Terminal runs disappear from /active; retain their confirmed response for this session.
-  if(['completed','cancelled'].includes(result.phase))setLastRun(result);
+  if(['completed','cancelled'].includes(result.phase)){observedRun.current=result;setLastRun(result);}
   return result;
  }
  const canNavigate=!busy&&!editing&&!draftBusy;
