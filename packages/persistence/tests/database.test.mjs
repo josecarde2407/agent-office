@@ -103,6 +103,7 @@ test('transaction rollback and on-disk persistence',t=>{
     assert.equal(db.prepare("SELECT result FROM tasks WHERE id='t1'").get().result,'Persisted');
     assert.equal(db.prepare("SELECT phase FROM executions WHERE id='e1'").get().phase,'completed');
     for(const table of ['execution_steps','approvals','activity_logs']) assert.equal(db.prepare('SELECT count(*) AS n FROM '+table).get().n,1);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM schema_migrations').get().n,2);
   } finally {db.close();}
 });
 test('migration failure rolls back DDL and version; checksum rejects drift',t=>{
