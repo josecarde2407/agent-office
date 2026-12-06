@@ -18,3 +18,5 @@ coverage/
 *.db-*
 
 .domain-runtime/
+
+/.web-api-test/
