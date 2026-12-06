@@ -1,3 +1,4 @@
+import type {Agent} from './agents';
 export const taskStatuses=['pending','working','review','done','blocked'] as const;
 export type TaskStatus=typeof taskStatuses[number];
 export const statusLabels:Record<TaskStatus,string>={pending:'Pendiente',working:'En progreso',review:'En revisión',done:'Completado',blocked:'Bloqueado'};
@@ -24,4 +25,20 @@ export function progress(tasks:Task[]){return tasks.length?Math.round(100*tasks.
 export type DomainContext={newId:()=>string;now:()=>string};
 export function record(data:Workspace,projectId:string,message:string,context:DomainContext):Workspace{
  return {...data,history:[{id:context.newId(),projectId,time:context.now(),message},...data.history].slice(0,500)};
+}
+
+export function taskAssignmentError(t:Task,data:Workspace,agents:Agent[]):string{
+ const agent=agents.find(a=>a.id===t.agentId);
+ const previous=data.tasks.find(x=>x.id===t.id);
+ if(t.agentId&&!agent?.active&&t.agentId!==previous?.agentId)return 'Selecciona un agente activo o deja la tarea sin asignar.';
+ if(t.status==='working'&&!agent?.active)return 'Para iniciar una tarea asigna un agente activo.';
+ if(t.status==='working'&&data.tasks.some(x=>x.id!==t.id&&x.agentId===t.agentId&&x.status==='working'))return 'El agente ya tiene una tarea en progreso.';
+ return '';
+}
+export function blockInactiveAssignments(data:Workspace,agents:Agent[],context:DomainContext):Workspace{
+ const changed=data.tasks.filter(t=>t.status==='working'&&!agents.some(a=>a.id===t.agentId&&a.active));
+ if(!changed.length)return data;
+ let updated:Workspace={...data,tasks:data.tasks.map(t=>changed.some(x=>x.id===t.id)?{...t,status:'blocked'}:t)};
+ for(const t of changed)updated=record(updated,t.projectId,'Tarea bloqueada por desactivación: '+t.title,context);
+ return updated;
 }
