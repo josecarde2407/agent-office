@@ -1,4 +1,4 @@
-import {useState,useEffect,lazy,Suspense,Component,type ReactNode} from 'react';
+import {useState,useEffect,lazy,Suspense} from 'react';
 import {loadAgents,STORAGE_KEY,MAX_AGENTS,type Agent} from './agents';
 import AgentEditor from './AgentEditor';
 import ProjectBoard from './ProjectBoard';
@@ -7,12 +7,8 @@ import {tick,TICK_MS,type Run} from './orchestrator';
 import {loadWorkspace,PROJECT_KEY,blockInactiveAssignments,progress,type Workspace} from './projects';
 import {domainContext} from './domainContext';
 import {statuses,initialStates,demoSteps,type AgentStatus,type ActivityEvent} from './agentActivity';
+import SceneBoundary from './office/SceneBoundary';
 const OfficeScene=lazy(()=>import('./office/OfficeScene'));
-class SceneBoundary extends Component<{children:ReactNode},{failed:boolean}>{
- state={failed:false};
- static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed?<p className="note">No se pudo iniciar la escena 3D. Utiliza la lista de agentes.</p>:this.props.children;}
-}
 export default function App(){
  const [run,setRun]=useState<Run|null>(null);
  const [page,setPage]=useState<'home'|'office'|'projects'|'agents'|'settings'>('home');
