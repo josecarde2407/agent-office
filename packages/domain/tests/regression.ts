@@ -65,4 +65,4 @@ const final=finishRun(run,w,context);
 equal(final.run.phase,'completed','close');
 equal(tick(final.run,final.data,agents,context).data,final.data,'closed tick no-op');
 equal(finishRun(started.run,started.data,context).data,started.data,'premature close no-op');
-console.log('AO-008.1 domain regression: PASS');
+
