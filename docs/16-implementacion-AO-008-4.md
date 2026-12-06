@@ -45,3 +45,6 @@ Validación local focalizada aprobada; evidencias registradas a continuación. N
 - Advertencias no bloqueantes: node:sqlite experimental en Node 22 y chunk 3D de 904.94 kB. No se identificaron defectos bloqueantes en el alcance probado. API detenida, copia temporal retirada y main local limpio según informe de aceptación.
 - Validación focalizada, no exhaustiva. Sin CI ni revisiones formales registradas en GitHub al verificar. No se ejecutaron pruebas nuevas durante cierre; evidencia proviene de validación local.
 - Usuario autorizó cierre por merge commit del PR #10; cambios posteriores al commit validado exclusivamente documentales. AO-008.5 no iniciado.
+
+## Validación acumulada de main
+Usuario confirmó fast-forward a 1f3ee76, árbol limpio, test:domain PASS, test:db 5/5 PASS, test:api 12/12 PASS y build PASS en 4.82 s (602 módulos). Advertencias conocidas no bloqueantes.
