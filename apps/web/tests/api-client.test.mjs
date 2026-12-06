@@ -108,3 +108,50 @@ test('confirmed write remains successful when refresh fails; ambiguous write is 
  await assert.rejects(session.write(async()=>{throw new ApiError('timeout','Timeout');},assert.fail,e=>errors.push(e.message)),/incierto/);
  assert.deepEqual(errors,['offline','offline']);
 });
+
+import executionModule from '../../../.web-api-test/apps/web/src/api/execution.js';
+const {executionMutations}=executionModule;
+const serverTask={id:'task-1',projectId:'project-1',title:'Tarea',description:'',agentId:'developer',priority:'medium',status:'pending',result:''};
+const serverPlan={projectId:'project-1',reviewerId:'qa',objective:'Objetivo',scope:'',tasks:[serverTask]};
+const serverProposal={plan:serverPlan,token:'a'.repeat(64)};
+function serverRun(phase='review',retries=0){
+ return {id:'run-1',plan:serverPlan,phase,index:['final','completed'].includes(phase)?1:0,retries,message:phase,createdAt:'2026-12-06',updatedAt:'2026-12-06',steps:[{id:'step-1',taskId:serverTask.id,position:0,agentId:'developer',title:'Tarea',description:'',priority:'medium',status:phase==='review'?'review':'working',retries,result:'Resultado'}],approvals:[{id:'approval-1',stepId:null,kind:'plan',decision:'approved',attempt:0,decidedAt:'2026-12-06',note:''}]};
+}
+test('orchestrator uses exact server proposal and explicit approval, never sends a modified plan',async()=>{
+ const calls=[];
+ const api=createApi({fetcher:async(url,init)=>{calls.push([url,init.method,init.body===undefined?undefined:JSON.parse(init.body)]);return json(url.endsWith('/plan')?serverProposal:serverRun('running'));}});
+ const ops=executionMutations(api);
+ const p=await ops.propose('project-1');
+ assert.deepEqual(p,serverProposal);
+ assert.equal(calls.length,1);
+ assert.equal((await ops.start(p)).phase,'running');
+ assert.deepEqual(calls,[['/api/v1/projects/project-1/plan','POST',undefined],['/api/v1/executions','POST',{projectId:'project-1',token:serverProposal.token,approved:true}]]);
+});
+test('orchestrator rejects invalid proposal, mismatched run and malformed execution',async()=>{
+ const bad=executionMutations({propose:async()=>({...serverProposal,token:'bad'})});
+ await assert.rejects(bad.propose('project-1'),e=>e.kind==='protocol');
+ await assert.rejects(executionMutations({start:async()=>({...serverRun(),plan:{...serverPlan,objective:'Changed'}})}).start(serverProposal),e=>e.kind==='protocol');
+ await assert.rejects(executionMutations({control:async()=>({...serverRun('paused'),id:'other'})}).control(serverRun('running'),'pause'),e=>e.kind==='protocol');
+ await assert.rejects(executionMutations({control:async()=>({})}).control(serverRun('running'),'pause'),e=>e.kind==='protocol');
+});
+test('QA sends exact step and attempt, rejects invalid local phase, never auto retries',async()=>{
+ const calls=[];
+ const ops=executionMutations({review:async(id,input)=>{calls.push([id,input]);return serverRun('running',1);}});
+ await ops.review(serverRun('review',1),false);
+ assert.deepEqual(calls,[['run-1',{stepId:'step-1',attempt:1,approve:false}]]);
+ await assert.rejects(ops.review(serverRun('paused'),true),/no disponible/);
+ await assert.rejects(ops.review({...serverRun('review',1),steps:serverRun().steps},true),/no disponible/);
+ assert.equal(calls.length,1);
+});
+test('execution control enforces allowed phases and returns confirmed terminal state',async()=>{
+ const calls=[];
+ const next={pause:'paused',resume:'running',cancel:'cancelled',finish:'completed'};
+ const ops=executionMutations({control:async(id,action)=>{calls.push([id,action]);return serverRun(next[action]);}});
+ assert.equal((await ops.control(serverRun('running'),'pause')).phase,'paused');
+ assert.equal((await ops.control(serverRun('paused'),'resume')).phase,'running');
+ assert.equal((await ops.control(serverRun('blocked',2),'cancel')).phase,'cancelled');
+ assert.equal((await ops.control(serverRun('final'),'finish')).phase,'completed');
+ await assert.rejects(ops.control(serverRun('running'),'finish'),/no permitida/);
+ await assert.rejects(ops.control(serverRun('completed'),'cancel'),/no permitida/);
+ assert.equal(calls.length,4);
+});
