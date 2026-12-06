@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import { readFileSync } from 'node:fs';
 import { openDatabase, readMigrations } from '../../../packages/persistence/src/database.mjs';
+import { acquireInstanceLock } from '../../../packages/persistence/src/instance-lock.mjs';
 import { readConfig } from './config.mjs';
 import { createEntityService, EntityError } from './entity-service.mjs';
 import { registerEntityRoutes } from './entity-routes.mjs';
@@ -23,17 +24,23 @@ const errorBody = (code, message) => ({ error: { code, message } });
 export function buildServer({ env = process.env, logger = false, databaseFactory = openDatabase, executionContext, executionClock } = {}) {
   const config = readConfig(env);
   const app = Fastify({ logger, trustProxy: false, bodyLimit: 64 * 1024, ajv: { customOptions: { removeAdditional: false, coerceTypes: false } } });
-  const db = databaseFactory(config.databasePath);
-  let entities, executions, recovered;
+  const instance=acquireInstanceLock(config.databasePath);
+  let db, entities, executions, recovered;
   try {
+    db=databaseFactory(instance.databasePath);
     entities = createEntityService(db); entities.seed();
     executions = createExecutionService(db,{context:executionContext});
     recovered = executions.recover();
   }
-  catch(error) { db.close(); throw error; }
+  catch(error) {
+    // Keep the ownership lock if closing the operational DB itself fails.
+    if(db)db.close();
+    instance.release();
+    throw error;
+  }
   const scheduler=createExecutionScheduler(executions,{clock:executionClock,onError:error=>app.log.error({err:error},'Execution scheduler stopped after failure')});
   app.addHook('onReady', async () => { scheduler.sync(recovered); });
-  app.addHook('onClose', async () => { scheduler.close(); db.close(); });
+  app.addHook('onClose', async () => { scheduler.close(); db.close(); instance.release(); });
   app.addHook('onRequest', async (request, reply) => {
     reply.header('cache-control', 'no-store');
   });
