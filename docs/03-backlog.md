@@ -15,9 +15,9 @@
 | AO-008.2 | 4 | SQLite y migraciones | Esquema y migraciones versionadas | Completado; test:db 5/5, integridad e inicialización aprobadas (PR #8) |
 | AO-008.3 | 4 | Fastify y API REST | Servicio local y contratos HTTP | Completado; lockfile publicado, test:api 6/6 y HTTP 200 aprobados (PR #9) |
 | AO-008.4 | 4 | Persistencia de entidades | Repositorios y servicios de agentes, proyectos y tareas | Completado; test:api 12/12, persistencia y rollback aprobados (PR #10) |
-| AO-008.5 | 4 | Recuperación de ejecuciones | Persistencia y recuperación del orquestador | Pendiente; no iniciado |
+| AO-008.5 | 4 | Recuperación de ejecuciones | Persistencia y recuperación del orquestador | Implementado en rama; validación pendiente |
 | AO-009 | 4 | Integración Ollama | Ejecutar tarea real local y registrar resultado/error/uso disponible | Pendiente |
 | AO-010 | 5 | Proveedores y permisos | Adaptadores configurables, APIs de pago desactivadas por defecto | Pendiente |
 | AO-011 | 5 | Pruebas y publicación | Demo pública aislada, README y pruebas de flujo principal | Pendiente |
 
-Siguiente tarea: AO-008.5 (no iniciada). Fase de simulación aceptada hasta AO-007.1. Sin consumo de IA ni base de datos externa.
+Siguiente tarea: validar AO-008.5 antes de AO-008.6. Fase de simulación aceptada hasta AO-007.1. Sin consumo de IA ni base de datos externa.
