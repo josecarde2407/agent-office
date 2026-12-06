@@ -19,4 +19,6 @@ Proyecto de portafolio y herramienta personal de orquestación semiautónoma de 
 - [AO-007.1 — Experiencia y movimientos](11-implementacion-AO-007-1.md)
 - [Cierre de fase de simulación](12-cierre-fase-simulacion.md)
 
-Estado: AO-001 a AO-007.1 aceptados. AO-008 pendiente, no iniciado. Sin infraestructura desplegada.
+- [AO-008.1 — Dominio compartido](13-implementacion-AO-008-1.md)
+
+Estado: AO-001 a AO-007.1 integrados. AO-008.1 implementado, pendiente validación. Sin infraestructura desplegada.
