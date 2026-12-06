@@ -23,6 +23,7 @@ export function acquireInstanceLock(filename) {
   }
   // SQLite on Windows normally uses case-insensitive file names. The companion
   // resides beside the canonical DB; filesystem case rules apply to both names.
+  if(canonical.toLowerCase().endsWith('.instance-lock.sqlite'))throw Error('Reserved instance lock file suffix');
   const lockPath=canonical+'.instance-lock.sqlite';
   try{
     const info=lstatSync(lockPath);
