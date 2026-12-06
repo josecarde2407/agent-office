@@ -10,11 +10,12 @@
 | AO-006 | 2 | Proyectos y tareas | Crear proyecto, asignar tarea y consultar historial | Completado; build aislado y aceptación consolidada aprobados; PR #4 integrado |
 | AO-007 | 3 | Orquestación simulada | Plan aprobado, ejecución secuencial, revisión QA y cierre con límites | Completado; build aislado, dominio y aceptación acumulada aprobados; PR #5 integrado |
 | AO-007.1 | 3 | Experiencia y movimientos 3D | Flujo integrado, navegación, movimientos sincronizados, QA y cierre | Completado; PR #6 integrado |
-| AO-008 | 4 | Backend y persistencia local | Reinicio conserva datos; validación de entradas | En curso; AO-008.1 aprobado |
+| AO-008 | 4 | Backend y persistencia local | Reinicio conserva datos; validación de entradas | En curso; AO-008.1 y AO-008.2 aprobados |
 | AO-008.1 | 4 | Dominio compartido | Reglas independientes del navegador y regresiones deterministas | Completado; test:domain y build PASS, regresión focalizada aprobada (PR #7) |
-| AO-008.2 | 4 | SQLite y migraciones | Esquema y migraciones versionadas | Implementado; validación pendiente |
+| AO-008.2 | 4 | SQLite y migraciones | Esquema y migraciones versionadas | Completado; test:db 5/5, integridad e inicialización aprobadas (PR #8) |
+| AO-008.3 | 4 | Fastify y API REST | Servicio local y contratos HTTP | Pendiente; no iniciado |
 | AO-009 | 4 | Integración Ollama | Ejecutar tarea real local y registrar resultado/error/uso disponible | Pendiente |
 | AO-010 | 5 | Proveedores y permisos | Adaptadores configurables, APIs de pago desactivadas por defecto | Pendiente |
 | AO-011 | 5 | Pruebas y publicación | Demo pública aislada, README y pruebas de flujo principal | Pendiente |
 
-Siguiente tarea: validar AO-008.2 antes de AO-008.3. Fase de simulación aceptada hasta AO-007.1. Sin consumo de IA ni base de datos externa.
+Siguiente tarea: AO-008.3 (no iniciada). Fase de simulación aceptada hasta AO-007.1. Sin consumo de IA ni base de datos externa.
