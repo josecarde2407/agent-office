@@ -33,3 +33,6 @@ Implementación remota revisada por lectura y comparación de Git. La validació
 - Revisión estática: dominio sin React, DOM, LocalStorage ni APIs del navegador; reloj e IDs inyectados. Claves `agent-office.agents.v1` y `agent-office.projects.v1` preservadas. Reglas de asignación y orquestación revisadas.
 - Lockfile y manifiesto web idénticos a main anterior; manifiesto raíz solo añade test:domain. Sin nuevas dependencias. Sin CI ni revisiones formales registradas en GitHub al verificar.
 - Resultado: ningún defecto bloqueante detectado; regresión focalizada, no aceptación exhaustiva. Ejecución activa no se recupera al recargar; pendiente AO-008.5. Usuario autorizó merge commit del PR #7. AO-008.2 no iniciado.
+
+## Validación acumulada de main
+El usuario confirmó `git pull --ff-only origin main` hasta `5370838`, rama sincronizada y working tree limpio. `npm run test:domain` PASS; `npm run build` PASS (Vite 6.4.6, 602 módulos, 12.66 s); OfficeScene 904.94 kB min / 245.10 kB gzip, advertencia no bloqueante. Evidencia local previa al inicio AO-008.2.
