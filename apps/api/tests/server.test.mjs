@@ -79,7 +79,7 @@ test('server owns database lifecycle and refuses failed initialization', async (
 test('local host and browser origin guard rejects foreign requests without mutation',async t=>{
  const {app}=fixture(t);
  const send=(headers,method='POST')=>app.inject({method,url:method==='GET'?'/api/v1/workspace':'/api/v1/projects',headers,...(method==='POST'?{payload:{name:'Test',objective:'Objective'}}:{})});
- for(const headers of [{host:'evil.example'},{host:'127.0.0.1:3001',origin:'http://evil.example'},{host:'127.0.0.1:3001',origin:'null'},{host:'127.0.0.1:3001','sec-fetch-site':'cross-site'}]){
+ for(const headers of [{host:'evil.example'},{host:'127.0.0.1:3001',origin:'http://evil.example'},{host:'127.0.0.1:3001',origin:'null'},{host:'127.0.0.1:3001','sec-fetch-site':'cross-site'},{host:'127.0.0.1:3001','sec-fetch-site':'same-site'}]){
   assert.equal((await send(headers)).statusCode,403);
  }
  assert.equal((await send({host:'evil.example'},'GET')).statusCode,403);
