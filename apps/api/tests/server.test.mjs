@@ -75,3 +75,15 @@ test('server owns database lifecycle and refuses failed initialization', async (
   assert.throws(() => db.prepare('SELECT 1'));
   assert.throws(() => buildServer({ env, databaseFactory: () => { throw new Error('migration failed'); } }), /migration failed/);
 });
+
+test('local host and browser origin guard rejects foreign requests without mutation',async t=>{
+ const {app}=fixture(t);
+ const send=(headers,method='POST')=>app.inject({method,url:method==='GET'?'/api/v1/workspace':'/api/v1/projects',headers,...(method==='POST'?{payload:{name:'Test',objective:'Objective'}}:{})});
+ for(const headers of [{host:'evil.example'},{host:'127.0.0.1:3001',origin:'http://evil.example'},{host:'127.0.0.1:3001',origin:'null'},{host:'127.0.0.1:3001','sec-fetch-site':'cross-site'}]){
+  assert.equal((await send(headers)).statusCode,403);
+ }
+ assert.equal((await send({host:'evil.example'},'GET')).statusCode,403);
+ const before=await send({host:'127.0.0.1:3001'},'GET');assert.equal(before.json().projects.length,0);
+ assert.equal((await send({host:'127.0.0.1:5173',origin:'http://127.0.0.1:5173','sec-fetch-site':'same-origin'})).statusCode,201);
+ assert.equal((await send({host:'127.0.0.1:3001'})).statusCode,201);
+});
