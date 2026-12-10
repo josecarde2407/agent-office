@@ -16,9 +16,9 @@
 | AO-008.3 | 4 | Fastify y API REST | Servicio local y contratos HTTP | Completado; lockfile publicado, test:api 6/6 y HTTP 200 aprobados (PR #9) |
 | AO-008.4 | 4 | Persistencia de entidades | Repositorios y servicios de agentes, proyectos y tareas | Completado; test:api 12/12, persistencia y rollback aprobados (PR #10) |
 | AO-008.5 | 4 | Recuperación de ejecuciones | Persistencia y recuperación del orquestador | Completado; test:db 6/6, test:api 26/26, recuperación y exclusividad multiproceso aprobadas (PR #11) |
-| AO-008.6 | 4 | Integración frontend y pruebas | Frontend conectado al backend persistente y flujo integrado validado | En curso: bloque 1 aprobado 7/7 visual y 7/7 web API; bloque 2 funcional 13/13 (regresión técnica pendiente de evidencia); bloque 3 funcional 15/15; bloque 4 implementado, regresión técnica acumulada y aceptación visual pendientes |
+| AO-008.6 | 4 | Integración frontend y pruebas | Frontend conectado al backend persistente y flujo integrado validado | En curso: bloque 1 aprobado 7/7 visual y 7/7 web API; bloque 2 funcional 13/13 (regresión técnica pendiente de evidencia); bloque 3 funcional 15/15; bloque 4 funcional 16/16; bloque 5 implementado, validación técnica acumulada y funcional pendientes |
 | AO-009 | 4 | Integración Ollama | Ejecutar tarea real local y registrar resultado/error/uso disponible | Pendiente |
 | AO-010 | 5 | Proveedores y permisos | Adaptadores configurables, APIs de pago desactivadas por defecto | Pendiente |
 | AO-011 | 5 | Pruebas y publicación | Demo pública aislada, README y pruebas de flujo principal | Pendiente |
 
-Siguiente tarea: validar AO-008.6.4 y regresión técnica acumulada de bloques 2–4 antes del bloque 5. Fase de simulación aceptada hasta AO-007.1. Sin consumo de IA ni base de datos externa.
+Siguiente tarea: validar AO-008.6.5 y regresión acumulada antes del bloque 6. Fase de simulación aceptada hasta AO-007.1. Sin consumo de IA ni base de datos externa.
