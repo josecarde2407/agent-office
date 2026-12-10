@@ -4,6 +4,7 @@ import { openDatabase, readMigrations } from '../../../packages/persistence/src/
 import { acquireInstanceLock } from '../../../packages/persistence/src/instance-lock.mjs';
 import { readConfig } from './config.mjs';
 import { createEntityService, EntityError } from './entity-service.mjs';
+import { createImportService } from './import-service.mjs';
 import { registerEntityRoutes } from './entity-routes.mjs';
 import { createExecutionService } from './execution-service.mjs';
 import { createExecutionScheduler } from './execution-scheduler.mjs';
@@ -67,7 +68,7 @@ export function buildServer({ env = process.env, logger = false, databaseFactory
     }
   });
   app.get('/api/v1/info', { schema: schema(response({ name: { type: 'string' }, version: { type: 'string' }, apiVersion: { type: 'string', const: 'v1' }, mode: { type: 'string', const: 'local' } })) }, async () => ({ name: 'Agent Office', version, apiVersion: 'v1', mode: 'local' }));
-  registerEntityRoutes(app,entities,errorSchema);
+  registerEntityRoutes(app,entities,errorSchema,createImportService(db));
   registerExecutionRoutes(app,executions,scheduler,errorSchema);
   return { app, config };
 }
