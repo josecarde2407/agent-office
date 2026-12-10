@@ -16,7 +16,8 @@ export function createImportService(db){
   const ids=new Map(),projects=new Map(),rows={agents:[],projects:[],tasks:[],history:[]};
   const mapping={agents:[],projects:[],tasks:[],history:[]};
   function add(kind,original,next,existing){
-   if(existing&&!isDeepStrictEqual(existing,next))conflict('Conflicto de importación: '+kind+' / '+original+'. No se sobrescribirán registros.');
+   // node:sqlite returns null-prototype rows; compare own data, not row prototypes.
+   if(existing&&!isDeepStrictEqual({...existing},next))conflict('Conflicto de importación: '+kind+' / '+original+'. No se sobrescribirán registros.');
    mapping[kind].push({sourceId:original,targetId:next.id,action:existing?'reuse':'insert'});
    if(!existing)rows[kind].push(next);
   }
