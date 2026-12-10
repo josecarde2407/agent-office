@@ -233,3 +233,11 @@ test('import transport separates preview from explicit confirmation',async()=>{
  await api.previewImport(source);await api.commitImport(source,'a'.repeat(64));
  assert.deepEqual(calls,[['/api/v1/imports/preview',{source}],['/api/v1/imports/commit',{source,token:'a'.repeat(64),approved:true}]]);
 });
+
+test('malformed import mapping entry fails validation without throwing',()=>{
+ const source={agents:agentDomain.agents,projects:[],tasks:[],history:[]};
+ const mapping=Object.fromEntries(importKinds.map(k=>[k,source[k].map(x=>({sourceId:x.id,targetId:x.id,action:'reuse'}))]));
+ const counts=Object.fromEntries(importKinds.map(k=>[k,{insert:0,reuse:source[k].length}]));
+ mapping.agents[0]=null;
+ assert.equal(validPreview({token:'a'.repeat(64),mapping,counts,resetTasks:0},source),false);
+});
