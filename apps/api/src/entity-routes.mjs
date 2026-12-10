@@ -39,9 +39,7 @@ export function registerEntityRoutes(app,service,errorSchema,imports) {
   route('PATCH','/tasks/:id',r=>service.updateTask(r.params.id,r.body),task,{params:true,fields:taskFields});
   route('GET','/projects/:id/history',r=>service.history(r.params.id),array(history),{params:true});
   route('GET','/workspace',()=>service.workspace(),workspace);
-  const token={type:'string',pattern:'^[a-f0-9]{64}
-}
-};
+  const token={type:'string',pattern:'^[a-f0-9]{64}$'};
   const source=object({agents:{...array(agent),minItems:1,maxItems:24},projects:{...array(project),maxItems:500},tasks:{...array(task),maxItems:3000},history:{...array(history),maxItems:500}});
   const mappingEntry=object({sourceId:identifier,targetId:identifier,action:{type:'string',enum:['insert','reuse']}});
   const count=object({insert:{type:'integer',minimum:0},reuse:{type:'integer',minimum:0}});
