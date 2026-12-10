@@ -13,6 +13,6 @@ export function readLocalSource(storage:Pick<Storage,'getItem'>):ImportSource{
 export function validPreview(value:ImportPreview,source:ImportSource):boolean{
  return !!value&&typeof value.token==='string'&&/^[a-f0-9]{64}$/.test(value.token)&&Number.isInteger(value.resetTasks)&&value.resetTasks>=0&&value.resetTasks<=source.tasks.length&&importKinds.every(kind=>{
   const entries=value.mapping?.[kind],count=value.counts?.[kind];
-  return Array.isArray(entries)&&entries.length===source[kind].length&&!!count&&new Set(entries.map(x=>x.sourceId)).size===entries.length&&new Set(entries.map(x=>x.targetId)).size===entries.length&&entries.every(x=>!!x&&source[kind].some(row=>row.id===x.sourceId)&&typeof x.targetId==='string'&&x.targetId.length>0&&['insert','reuse'].includes(x.action))&&count.insert===entries.filter(x=>x.action==='insert').length&&count.reuse===entries.filter(x=>x.action==='reuse').length;
+  return Array.isArray(entries)&&entries.length===source[kind].length&&!!count&&entries.every(x=>!!x&&typeof x==='object')&&new Set(entries.map(x=>x.sourceId)).size===entries.length&&new Set(entries.map(x=>x.targetId)).size===entries.length&&entries.every(x=>!!x&&source[kind].some(row=>row.id===x.sourceId)&&typeof x.targetId==='string'&&x.targetId.length>0&&['insert','reuse'].includes(x.action))&&count.insert===entries.filter(x=>x.action==='insert').length&&count.reuse===entries.filter(x=>x.action==='reuse').length;
  });
 }
