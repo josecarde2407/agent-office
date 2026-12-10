@@ -206,3 +206,30 @@ test('planning and final approval use coordinator; terminal run does not create 
  assert.equal(connectedOffice(officeSnapshot(serverRun('completed')),true).states.developer,'available');
  assert.equal(connectedOffice(officeSnapshot(serverRun('cancelled')),true).states.qa,'available');
 });
+
+import localImportModule from '../../../.web-api-test/apps/web/src/api/localImport.js';
+const {readLocalSource,validPreview,importKinds}=localImportModule;
+test('local import reads original keys without writing and fails closed on invalid data',()=>{
+ const values=new Map([['agent-office.agents.v1',JSON.stringify(agentDomain.agents)],['agent-office.projects.v1',JSON.stringify({projects:[],tasks:[],history:[]})]]);
+ const before=[...values];
+ assert.equal(readLocalSource({getItem:k=>values.get(k)??null}).agents.length,5);
+ assert.deepEqual([...values],before);
+ assert.throws(()=>readLocalSource({getItem:()=>null}),/No hay datos/);
+ values.set('agent-office.agents.v1','[]');
+ assert.throws(()=>readLocalSource({getItem:k=>values.get(k)??null}),/no son válidos/);
+});
+test('import preview maps every source ID and validates counts',()=>{
+ const source={agents:agentDomain.agents,projects:[],tasks:[],history:[]};
+ const mapping=Object.fromEntries(importKinds.map(k=>[k,source[k].map(x=>({sourceId:x.id,targetId:x.id,action:'reuse'}))]));
+ const counts=Object.fromEntries(importKinds.map(k=>[k,{insert:0,reuse:source[k].length}]));
+ const view={token:'a'.repeat(64),mapping,counts,resetTasks:0};
+ assert.equal(validPreview(view,source),true);
+ assert.equal(validPreview({...view,counts:{...counts,agents:{insert:5,reuse:0}}},source),false);
+ assert.equal(validPreview({...view,mapping:{...mapping,agents:[]}},source),false);
+});
+test('import transport separates preview from explicit confirmation',async()=>{
+ const calls=[],source={agents:agentDomain.agents,projects:[],tasks:[],history:[]};
+ const api=createApi({fetcher:async(url,init)=>{calls.push([url,JSON.parse(init.body)]);return json({});}});
+ await api.previewImport(source);await api.commitImport(source,'a'.repeat(64));
+ assert.deepEqual(calls,[['/api/v1/imports/preview',{source}],['/api/v1/imports/commit',{source,token:'a'.repeat(64),approved:true}]]);
+});
