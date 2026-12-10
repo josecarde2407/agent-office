@@ -25,7 +25,8 @@ export function createImportService(db){
    const normalized={id:a.id,name:a.name.trim(),role:a.role.trim(),color:a.color,description:a.description,instructions:a.instructions,provider:a.provider,model:a.model.trim(),maxTokens:a.maxTokens,active:a.active};
    // Reuse exact same original agent (including seeded defaults); otherwise use stable imported ID.
    const original=repo.agent(a.id);
-   const id=original&&isDeepStrictEqual(original,normalized)?a.id:mapped('agent',a.id);
+   const importedId=mapped('agent',a.id);
+   const id=repo.agent(importedId)?importedId:original&&isDeepStrictEqual(original,normalized)?a.id:importedId;
    const next={...normalized,id};ids.set(a.id,id);
    add('agents',a.id,next,repo.agent(id));
   }
