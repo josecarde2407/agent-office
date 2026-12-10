@@ -57,7 +57,7 @@ export function buildServer({ env = process.env, logger = false, databaseFactory
         try{const parsed=new URL(origin);same=parsed.protocol==='http:'&&parsed.host===host&&parsed.origin===origin;}catch{}
         if(!same)return reply.code(403).send(errorBody('FORBIDDEN','Same-origin mutation required'));
       }
-      if(request.headers['sec-fetch-site']==='cross-site')return reply.code(403).send(errorBody('FORBIDDEN','Cross-site mutation rejected'));
+      if(['cross-site','same-site'].includes(request.headers['sec-fetch-site']??''))return reply.code(403).send(errorBody('FORBIDDEN','Cross-site mutation rejected'));
     }
   });
   app.setErrorHandler((error, request, reply) => {
