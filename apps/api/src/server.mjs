@@ -44,6 +44,21 @@ export function buildServer({ env = process.env, logger = false, databaseFactory
   app.addHook('onClose', async () => { scheduler.close(); db.close(); instance.release(); });
   app.addHook('onRequest', async (request, reply) => {
     reply.header('cache-control', 'no-store');
+    // Local API is intentionally unauthenticated. Reject browser cross-origin
+    // mutations and DNS-rebinding Host headers; the Vite proxy preserves Host.
+    const host=request.headers.host??'';
+    if(!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?$/.test(host)){
+      return reply.code(403).send(errorBody('FORBIDDEN','Local host required'));
+    }
+    if(!['GET','HEAD','OPTIONS'].includes(request.method)){
+      const origin=request.headers.origin;
+      if(origin!==undefined){
+        let same=false;
+        try{const parsed=new URL(origin);same=parsed.protocol==='http:'&&parsed.host===host&&parsed.origin===origin;}catch{}
+        if(!same)return reply.code(403).send(errorBody('FORBIDDEN','Same-origin mutation required'));
+      }
+      if(request.headers['sec-fetch-site']==='cross-site')return reply.code(403).send(errorBody('FORBIDDEN','Cross-site mutation rejected'));
+    }
   });
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof EntityError) return reply.code(error.statusCode).send(errorBody(error.publicCode,error.message));
