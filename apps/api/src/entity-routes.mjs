@@ -13,7 +13,7 @@ const task = object({id:identifier,projectId:identifier,...taskFields});
 const history = object({id:identifier,projectId:identifier,time:string(100),message:string(500)});
 const workspace = object({agents:array(agent),projects:array(project),tasks:array(task),history:array(history)});
 
-export function registerEntityRoutes(app,service,errorSchema) {
+export function registerEntityRoutes(app,service,errorSchema,imports) {
   const base='/api/v1';
   function route(method,url,handler,output,{params=false,fields,required=[],created=false}={}) {
     const schema={querystring:object({}),response:{[created?201:200]:output,'4xx':errorSchema,'5xx':errorSchema}};
@@ -39,4 +39,16 @@ export function registerEntityRoutes(app,service,errorSchema) {
   route('PATCH','/tasks/:id',r=>service.updateTask(r.params.id,r.body),task,{params:true,fields:taskFields});
   route('GET','/projects/:id/history',r=>service.history(r.params.id),array(history),{params:true});
   route('GET','/workspace',()=>service.workspace(),workspace);
+  const token={type:'string',pattern:'^[a-f0-9]{64}
+}
+};
+  const source=object({agents:{...array(agent),minItems:1,maxItems:24},projects:{...array(project),maxItems:500},tasks:{...array(task),maxItems:3000},history:{...array(history),maxItems:500}});
+  const mappingEntry=object({sourceId:identifier,targetId:identifier,action:{type:'string',enum:['insert','reuse']}});
+  const count=object({insert:{type:'integer',minimum:0},reuse:{type:'integer',minimum:0}});
+  const kinds=['agents','projects','tasks','history'];
+  const preview=object({token,mapping:object(Object.fromEntries(kinds.map(k=>[k,array(mappingEntry)]))),counts:object(Object.fromEntries(kinds.map(k=>[k,count]))),resetTasks:{type:'integer',minimum:0}});
+  for(const [url,body,handler] of [
+    ['/imports/preview',object({source}),r=>imports.preview(r.body.source)],
+    ['/imports/commit',object({source,token,approved:{type:'boolean',const:true}}),r=>imports.commit(r.body.source,r.body.token,r.body.approved)]
+  ])app.post(base+url,{bodyLimit:2*1024*1024,schema:{querystring:object({}),body,response:{200:preview,'4xx':errorSchema,'5xx':errorSchema}}},async r=>handler(r));
 }
