@@ -64,3 +64,15 @@ test('late SQL error rolls back all imported rows',async t=>{
  await commit(req,s,await preview(req,s));
  assert.equal((await req('GET','/workspace')).tasks.length,1);
 });
+
+test('imported agent identity cannot alias two source records',async t=>{
+ const {req}=fixture(t),s=source();
+ s.agents[0].name='Local coordinator';
+ const p=await preview(req,s);await commit(req,s,p);
+ const target=p.mapping.agents.find(a=>a.sourceId==='coordinator').targetId;
+ const stored=(await req('GET','/agents')).find(a=>a.id===target);
+ s.agents.push(stored);
+ const before=await req('GET','/workspace');
+ await preview(req,s,409);
+ assert.deepEqual(await req('GET','/workspace'),before);
+});
