@@ -18,6 +18,7 @@ export function createImportService(db){
   function add(kind,original,next,existing){
    // node:sqlite returns null-prototype rows; compare own data, not row prototypes.
    if(existing&&!isDeepStrictEqual({...existing},next))conflict('Conflicto de importación: '+kind+' / '+original+'. No se sobrescribirán registros.');
+   if(mapping[kind].some(entry=>entry.targetId===next.id))conflict('Dos registros locales apuntan al mismo destino.');
    mapping[kind].push({sourceId:original,targetId:next.id,action:existing?'reuse':'insert'});
    if(!existing)rows[kind].push(next);
   }
