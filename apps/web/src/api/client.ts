@@ -5,6 +5,9 @@ import {isAgentCatalog} from '../../../../packages/domain/src/agents';
 import {isWorkspace,validTask} from '../../../../packages/domain/src/projects';
 
 export type ServerWorkspace=Workspace&{agents:Agent[]};
+export type ImportSource=ServerWorkspace;
+export type ImportKind='agents'|'projects'|'tasks'|'history';
+export type ImportPreview={token:string;mapping:Record<ImportKind,{sourceId:string;targetId:string;action:'insert'|'reuse'}[]>;counts:Record<ImportKind,{insert:number;reuse:number}>;resetTasks:number};
 export type Proposal={plan:Plan;token:string};
 export type ExecutionStep=Pick<Task,'agentId'|'title'|'description'|'priority'|'status'|'result'>&{id:string;taskId:string;position:number;retries:number};
 export type Approval={id:string;stepId:string|null;kind:'plan'|'qa'|'final';decision:'approved'|'rejected';attempt:number;decidedAt:string;note:string};
@@ -74,6 +77,8 @@ export function createApi({fetcher=fetch,timeoutMs=8000}:Options={}){
    if(execution!==null&&!isExecution(execution))throw new ApiError('protocol','Ejecución recibida no válida.');
    return {workspace,execution};
   },
+  previewImport:(source:ImportSource)=>request<ImportPreview>('POST','/imports/preview',{source}),
+  commitImport:(source:ImportSource,token:string)=>request<ImportPreview>('POST','/imports/commit',{source,token,approved:true}),
   workspace:(signal?:AbortSignal)=>request<ServerWorkspace>('GET','/workspace',undefined,signal),
   agents:(signal?:AbortSignal)=>request<Agent[]>('GET','/agents',undefined,signal),
   saveAgent:(input:AgentInput,id?:string)=>request<Agent>(id?'PATCH':'POST',id?'/agents/'+pathId(id):'/agents',input),
