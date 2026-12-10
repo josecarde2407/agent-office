@@ -116,3 +116,6 @@ Pendiente: verificar hardware para Ollama, versiones de dependencias, permisos d
 
 - ADR-064: usuario confirma aceptación funcional 16/16 de d18a50f. Última consola técnica disponible corresponde a 934e454; regresión acumulada pendiente.
 - ADR-065: importación opt-in mediante preview y commit transaccional, token exacto, confirmación explícita, IDs deterministas por identidad local, reutilización exacta, conflictos sin overwrite, historial marcado importado, working/review a pending, no crear ejecuciones ni aprobaciones. LocalStorage solo lectura explícita; conservar demo. Límite ruta 2 MiB; sin migraciones, dependencias ni sincronización incremental. Pruebas previstas 23 web y 30 backend. Bloque 6 no iniciado.
+
+- ADR-066: aceptación funcional bloque 5 13/13 y regresión acumulada bcaf52c/b756e7a confirmadas por usuario; API 30/30 e importación 4/4. Total funcional 64/64.
+- ADR-067: auditoría final focalizada: guardia Host loopback y origen de mutaciones, prevenir alias de IDs importados, validar preview malformado. Sin autenticación ni publicación remota. Tres grupos nuevos, exigir web 24/24 y API 32/32, DB 6/6, dominio/build PASS en SHA final. PR borrador sin merge, AO-009 pendiente.
